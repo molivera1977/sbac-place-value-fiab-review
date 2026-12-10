@@ -90,6 +90,14 @@ const isScored = q => !!q && !q.kind;
 const pointsOf = q => (!isScored(q) ? 0 : qType(q) === 'grid' ? q.rows.length : 1);
 const scoredCount = bank => (bank || []).reduce((t, q) => t + pointsOf(q), 0);   // POINTS, not questions
 const questionCount = bank => (bank || []).filter(isScored).length;               // "13 questions" (not 21 points)
+// ✅✅ The real test's score (12/10, Marcos picked "Both" for the tests): a question is 1 point only when ALL of it is
+// right — a table, every row. Counted from the misses (saved per row, "A06.2", and brought back on a resume), the same
+// way the Teacher Dashboard counts it. Shown to students on Test A and Test B only; the Warm Up and the Practice don't.
+function realTestScore(bank, missed) {
+  const total = questionCount(bank);
+  const lost = new Set((missed || []).map(m => String(m.id).replace(/\.\d+$/, '')));
+  return { right: Math.max(0, total - lost.size), total };
+}
 // Word help (a button per math word, data/words.js) is a support: the Warm Up and the Review have it; the tests do not.
 const wordHelp = form => form === 'W' || form === 'R';
 // "Try one like it" (Base Ten's Practice): none here — the Review asks no extra question after a miss
@@ -831,7 +839,7 @@ function applyFormLocks(name) {
       again ? `Unlocked by your teacher · ${n} questions · one try` : `${n} questions · one try`,
       done ? '' : waitFor(form, name),
       !done || again ? ''
-      : best ? `✅ Best: ${best.score} of ${best.total} · a retake needs your teacher`
+      : best ? `✅ Best: ${best.score} of ${best.total}${best.real != null ? ` · real test ${best.real} of ${best.realTotal}` : ''} · a retake needs your teacher`
       : '✅ Finished · a retake needs your teacher');
   });
 }
@@ -2685,6 +2693,7 @@ const app = {
     const total = scoredCount(this.currentBank);   // the Warm Up's watch and step items are not scored
     const pct   = Math.round((this.score / total) * 100);
     const date  = new Date();
+    const real  = isTest(this.currentForm) ? realTestScore(this.currentBank, this.missedQuestions) : null;   // 12/10
 
     const scores   = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
     const prevDone = (reviewMode || SHARE_MODE) ? 0 : scores.filter(s => s.name === this.studentName && s.form === this.currentForm && s.done).length;
@@ -2702,7 +2711,8 @@ const app = {
         elapsed: this.timerSeconds,
         date:    date.toLocaleDateString(),
         time:    date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        done:    true
+        done:    true,
+        ...(real ? { real: real.right, realTotal: real.total } : {})   // the real test's score, for the menu (tests only)
       });
       localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
     }
@@ -2732,6 +2742,8 @@ const app = {
     const pctEl = document.getElementById('final-percent');
     pctEl.innerHTML = `${this.score}/${total}<br><small style="font-size:0.5em;color:${pct>=70?'var(--correct)':'var(--danger)'};">${pct}% · ${letter}</small>`;
     setTimeout(() => pctEl.classList.add('revealed'), 50);
+    const realEl = document.getElementById('final-real');   // ✅✅ the tests only (12/10, his "Both")
+    if (realEl) { realEl.classList.toggle('hidden', !real); realEl.textContent = real ? `On the real test: ${real.right} of ${real.total}` : ''; }
 
     const missedSec = document.getElementById('missed-section');
     // The Warm Up, the Review and the tests ('why') show the fix for every miss; a 'mark' test shows the pick only.
