@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show a claim is wrong · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=5c48f6c7"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 7: SHOW A CLAIM IS WRONG — the FIAB's last item (spot 13: a
+   claim about rounding, "Which number shows the claim is wrong?", four choices). Warm Up 👀 Watch card.
+   Rounding IN HIS WORDS (12/10): circled 0–4 → the underlined number stays the same; 5–9 → it goes up 1.
+     Ben claimed, "Rounding to the nearest hundred always gives a smaller number." · round each number, look for the one
+     that breaks the claim · 418: circle the 1, it stays the same → 400, smaller · 585: circle the 8, 5 to 9, the
+     underlined number goes up 1 → 600, bigger → 585 breaks the claim.
+   The trap: picking a number that fits the claim. A name not on his class list or the real test; numbers checked 12/10. */
+const CHAPTER = { number: 7, title: 'Show a claim is wrong', minutes: 1, language: 'en' };
+
+const WX = 1060, WY = [440, 640];                          // the rounding work, at the right
+
+// a number in big digits (each its own piece) so one can be underlined and the next circled
+const bigNum = (p, digits,   /* (num is the engine's) */ x, y, t, size = 84) => dLine(p, digits.split('').map(d => ({ t: d })), x, y, t, { size, anchor: 'start' });
+const under = (p, line, k, y, t) => { const d = line.row[k]; const u = path(p, `M${d._px - d._w * .42} ${y + 18}h${d._w * .84}`, { stroke: HUNS, 'stroke-width': 7 }, { d: 0 }); draw(u, t, .35); };
+const ring = (p, line, k, y, t, size = 84) => { const d = line.row[k]; const c = mk('ellipse', { cx: d._px, cy: y - size * .36, rx: d._w * .66, ry: size * .5, fill: 'none', stroke: ORANGE, 'stroke-width': 5 }, p); put(c, { o: 0 }); show(c, t, .3); };
+
+const BEATS = [
+  ['intro', 'Show a claim is wrong', (m) => {
+    titleBeat('Show a claim is wrong', 'Find the number that breaks it.')(m);
+    for (const t of S.panel.querySelectorAll('text')) if (t.textContent === 'Show a claim is wrong') t.setAttribute('font-size', 80);
+  }],
+
+  ['steps', 'Round each one', (m) => {
+    const p = panel(0);
+    // "Ben claimed, rounding to the nearest hundred always gives a smaller number." — the claim, two lines in one card
+    const card = G(p, { o: 0 });
+    mk('rect', { x: 100, y: 70, width: 1400, height: 150, rx: 22, fill: '#ffffff', stroke: '#c9d3dc', 'stroke-width': 3 }, card);
+    T(card, 'Ben claimed, "Rounding to the nearest hundred', { x: 134, y: 128, size: 42, weight: 700 });
+    T(card, 'always gives a smaller number."', { x: 134, y: 190, size: 42, weight: 700 });
+    show(card, m('q', -5.52), .5);
+    // "Which number shows Ben is wrong?"
+    dText(p, 'Which number shows the claim is wrong?', 120, 290, m('q'), { size: 40, weight: 800, fill: BLUE, anchor: 'start' });
+    S.ch = dChoices(p, [['418'], ['237'], ['585'], ['129']], 120, 340, m('q', .6), { w: 300, h: 90, gap: 22, size: 54 });
+    // "Round each number. Look for one that breaks the claim."
+    // "Four hundred eighteen. Circle the one. It stays the same. Four hundred. That is smaller."
+    const n1 = bigNum(p, '418', WX - 330, WY[0], m('a'));
+    under(p, n1, 0, WY[0], m('a', 1.75)); ring(p, n1, 1, WY[0], m('a', 2.46));
+    const r1 = dLine(p, [' → ', '400'], WX - 110, WY[0], m('a', 5.03), { size: 84, anchor: 'start' });
+    dText(p, 'it stays the same', WX - 330, WY[0] + 70, m('a', 3.51), { size: 36, fill: ORANGE, weight: 800, anchor: 'start' });
+    dText(p, 'smaller', WX + 190, WY[0] - 20, m('a', 6.70), { size: 44, fill: '#6b7680', weight: 800, anchor: 'start' });
+    S.n1 = n1; S.r1 = r1;
+  }],
+
+  ['answer', 'Breaks the claim', (m) => {
+    const p = S.panel;
+    // "Five hundred eighty-five. Circle the eight. Eight is five to nine. So the underlined number goes up one."
+    const n2 = bigNum(p, '585', WX - 330, WY[1], m('b'));
+    under(p, n2, 0, WY[1], m('b', 2.19)); ring(p, n2, 1, WY[1], m('b', 2.89));
+    dText(p, 'the underlined number goes up 1', WX - 330, WY[1] + 70, m('b', 6.31), { size: 36, fill: ORANGE, weight: 800, anchor: 'start' });
+    // "Six hundred. That is bigger!"
+    dLine(p, [' → ', { t: '600', fill: ORANGE }], WX - 110, WY[1], m('c'), { size: 84, anchor: 'start' });
+    dText(p, 'bigger!', WX + 190, WY[1] - 20, m('c', 1.96), { size: 48, fill: ORANGE, weight: 800, anchor: 'start' });
+    // "Five hundred eighty-five breaks the claim."
+    S.ch[2].glow(m('d', 1.83));
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // the right one above: 585 rounds to a bigger number — it breaks the claim
+    dRight(p, ['585', ' → ', { t: '600', fill: ORANGE }, '  bigger'], 760, 360, m('w2', -.2), { size: 72 });
+    // "Do not pick a number that fits the claim."
+    dMistake(p, ['418', ' → ', { t: '400', fill: RED }, '  smaller'], 800, 560, m('w'), null, { size: 72, strike: [0, 3], strikeAt: m('w', 1.69) });
+    // "You need the one that breaks it."
+    dText(p, 'You need the one that breaks it.', 800, 690, m('w2', .24), { size: 48, fill: RED, weight: 800 });
+  }, { minDur: 8.4 }],
+
+  ['wrap', 'Remember', rememberBeat([['Round each number.', 'w1'], ['Find the one that does not fit.', 'w2']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

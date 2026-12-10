@@ -3,6 +3,17 @@
 window.FORM_W_V = [
  [
   {
+   "id": "V01",
+   "kind": "watch",
+   "title": "True or false? Change each side first",
+   "text": "638 = 600 + 30 + 8\nChange each side to a number: 600 + 30 + 8 is 638.\n638 = 638. So it is true.\nEqual is not less.\nEqual is not greater.",
+   "pic": {
+    "work": [
+     "Equal is not greater."
+    ]
+   }
+  },
+  {
    "id": "W01",
    "spot": 1,
    "type": "grid",
@@ -32,6 +43,17 @@ window.FORM_W_V = [
    "hint": "Change each side to standard form. Then compare the two numbers."
   },
   {
+   "id": "V02",
+   "kind": "watch",
+   "title": "Round",
+   "text": "Round 2461 to the nearest hundred.\nUnderline the hundreds digit: 4.\nCircle the digit to its right: 6.\nIs the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same.\nIs it 5, 6, 7, 8 or 9? Then the underlined number goes up 1.\n6 is 5 to 9. The 4 becomes 5. The digits after it become zeros.\n2461 rounds to 2500.",
+   "pic": {
+    "work": [
+     "2461 rounds to 2500."
+    ]
+   }
+  },
+  {
    "id": "W02",
    "spot": 2,
    "type": "entry",
@@ -58,6 +80,17 @@ window.FORM_W_V = [
     ]
    },
    "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
+  },
+  {
+   "id": "V03",
+   "kind": "watch",
+   "title": "The missing digit",
+   "text": "7□35 > 7461. What digit can go in the box?\nLine up the places. The thousands match: 7 and 7.\nTry 4: 7435. Look at the tens: 3 is less than 6. So 4 does not work.\nTry 5: 7535 is greater. 5 works. So do 6, 7, 8 and 9.",
+   "pic": {
+    "work": [
+     "Try 5: 7535 is greater. 5 works. So do 6, 7, 8 and 9."
+    ]
+   }
   },
   {
    "id": "W03",
@@ -90,6 +123,17 @@ window.FORM_W_V = [
    "hint": "Line up the places. Start at the left and find the first digits that are different. Try a digit in the box. Then check the places after it."
   },
   {
+   "id": "V04",
+   "kind": "watch",
+   "title": "Parts out of order",
+   "text": "817 □ 7 ones + 3 tens + 8 hundreds\nDon't be confused by the order they give the numbers to you.\nChange each part to its value: 800 + 30 + 7 is 837.\n817 is less than 837. The symbol is <.",
+   "pic": {
+    "work": [
+     "817 is less than 837. The symbol is <."
+    ]
+   }
+  },
+  {
    "id": "W04",
    "spot": 4,
    "type": "entry",
@@ -111,6 +155,17 @@ window.FORM_W_V = [
    },
    "explanation": "2 ones + 5 tens + 3 hundreds is 352. 352 is equal to 352. So the symbol is =.",
    "hint": "Don't be confused by the order of the parts. Change each part to its value. Add them. Then compare."
+  },
+  {
+   "id": "V05",
+   "kind": "watch",
+   "title": "10 times as large",
+   "text": "How are 9 and 90 different?\nIn the chart, 9 is in the ones place.\nIn 90, the 9 moves one place to the left, to the tens.\nEach place is 10 times the place to its right.\n90 is 10 times as large as 9.",
+   "pic": {
+    "work": [
+     "90 is 10 times as large as 9."
+    ]
+   }
   },
   {
    "id": "W05",
@@ -140,6 +195,17 @@ window.FORM_W_V = [
    "fixedOrder": true,
    "explanation": "Each digit moved one place to the left. Each place is 10 times the place to its right. 8 × 10 = 80. So 80 is 10 times as large as 8.",
    "hint": "Each place is 10 times the place to its right. Count how many places the digits moved to the left."
+  },
+  {
+   "id": "V06",
+   "kind": "watch",
+   "title": "Round: yes or no?",
+   "text": "Which numbers round to 8000?\n7700: circle the 7. It is 5 to 9. The underlined number goes up 1. 8000. Yes.\n8400: circle the 4. It is 0 to 4. The underlined number stays the same. 8000. Yes.\n8600: circle the 6. It goes up 1. 9000. No.",
+   "pic": {
+    "work": [
+     "8600: circle the 6. It goes up 1. 9000. No."
+    ]
+   }
   },
   {
    "id": "W06",
@@ -337,6 +403,17 @@ window.FORM_W_V = [
    "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
+   "id": "V07",
+   "kind": "watch",
+   "title": "Show a claim is wrong",
+   "text": "Ben claimed, \"Rounding to the nearest hundred always gives a smaller number.\"\nRound each number. Look for one that breaks the claim.\n418: circle the 1. It stays the same. 400 is smaller.\n585: circle the 8. The underlined number goes up 1. 600 is bigger!\n585 breaks the claim.",
+   "pic": {
+    "work": [
+     "585 breaks the claim."
+    ]
+   }
+  },
+  {
    "id": "W13",
    "spot": 13,
    "q": "Jada rounded 281 and got 300. Theo rounded 281 and got 280. Jada and Theo are both correct.\n\nJada claimed, \"Rounding to the nearest hundred always gives a bigger number than rounding to the nearest ten.\"\n\nWhich number, when rounded, can be used to show that Jada's claim is **not** correct?",
@@ -368,6 +445,17 @@ window.FORM_W_V = [
  ],
  [
   {
+   "id": "V01",
+   "kind": "watch",
+   "title": "True or false? Change each side first",
+   "text": "638 = 600 + 30 + 8\nChange each side to a number: 600 + 30 + 8 is 638.\n638 = 638. So it is true.\nEqual is not less.\nEqual is not greater.",
+   "pic": {
+    "work": [
+     "Equal is not greater."
+    ]
+   }
+  },
+  {
    "id": "W01",
    "spot": 1,
    "type": "grid",
@@ -397,6 +485,17 @@ window.FORM_W_V = [
    "hint": "Change each side to standard form. Then compare the two numbers."
   },
   {
+   "id": "V02",
+   "kind": "watch",
+   "title": "Round",
+   "text": "Round 2461 to the nearest hundred.\nUnderline the hundreds digit: 4.\nCircle the digit to its right: 6.\nIs the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same.\nIs it 5, 6, 7, 8 or 9? Then the underlined number goes up 1.\n6 is 5 to 9. The 4 becomes 5. The digits after it become zeros.\n2461 rounds to 2500.",
+   "pic": {
+    "work": [
+     "2461 rounds to 2500."
+    ]
+   }
+  },
+  {
    "id": "W02",
    "spot": 2,
    "type": "entry",
@@ -423,6 +522,17 @@ window.FORM_W_V = [
     ]
    },
    "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
+  },
+  {
+   "id": "V03",
+   "kind": "watch",
+   "title": "The missing digit",
+   "text": "7□35 > 7461. What digit can go in the box?\nLine up the places. The thousands match: 7 and 7.\nTry 4: 7435. Look at the tens: 3 is less than 6. So 4 does not work.\nTry 5: 7535 is greater. 5 works. So do 6, 7, 8 and 9.",
+   "pic": {
+    "work": [
+     "Try 5: 7535 is greater. 5 works. So do 6, 7, 8 and 9."
+    ]
+   }
   },
   {
    "id": "W03",
@@ -461,6 +571,17 @@ window.FORM_W_V = [
    "hint": "Line up the places. Start at the left and find the first digits that are different. Try a digit in the box. Then check the places after it."
   },
   {
+   "id": "V04",
+   "kind": "watch",
+   "title": "Parts out of order",
+   "text": "817 □ 7 ones + 3 tens + 8 hundreds\nDon't be confused by the order they give the numbers to you.\nChange each part to its value: 800 + 30 + 7 is 837.\n817 is less than 837. The symbol is <.",
+   "pic": {
+    "work": [
+     "817 is less than 837. The symbol is <."
+    ]
+   }
+  },
+  {
    "id": "W04",
    "spot": 4,
    "type": "entry",
@@ -482,6 +603,17 @@ window.FORM_W_V = [
    },
    "explanation": "3 tens + 7 hundreds is 730. 720 is less than 730. So the symbol is <.",
    "hint": "Don't be confused by the order of the parts. Change each part to its value. Add them. Then compare."
+  },
+  {
+   "id": "V05",
+   "kind": "watch",
+   "title": "10 times as large",
+   "text": "How are 9 and 90 different?\nIn the chart, 9 is in the ones place.\nIn 90, the 9 moves one place to the left, to the tens.\nEach place is 10 times the place to its right.\n90 is 10 times as large as 9.",
+   "pic": {
+    "work": [
+     "90 is 10 times as large as 9."
+    ]
+   }
   },
   {
    "id": "W05",
@@ -511,6 +643,17 @@ window.FORM_W_V = [
    "fixedOrder": true,
    "explanation": "Each digit moved one place to the left. Each place is 10 times the place to its right. 5 × 10 = 50. So 50 is 10 times as large as 5.",
    "hint": "Each place is 10 times the place to its right. Count how many places the digits moved to the left."
+  },
+  {
+   "id": "V06",
+   "kind": "watch",
+   "title": "Round: yes or no?",
+   "text": "Which numbers round to 8000?\n7700: circle the 7. It is 5 to 9. The underlined number goes up 1. 8000. Yes.\n8400: circle the 4. It is 0 to 4. The underlined number stays the same. 8000. Yes.\n8600: circle the 6. It goes up 1. 9000. No.",
+   "pic": {
+    "work": [
+     "8600: circle the 6. It goes up 1. 9000. No."
+    ]
+   }
   },
   {
    "id": "W06",
@@ -710,6 +853,17 @@ window.FORM_W_V = [
     ]
    },
    "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
+  },
+  {
+   "id": "V07",
+   "kind": "watch",
+   "title": "Show a claim is wrong",
+   "text": "Ben claimed, \"Rounding to the nearest hundred always gives a smaller number.\"\nRound each number. Look for one that breaks the claim.\n418: circle the 1. It stays the same. 400 is smaller.\n585: circle the 8. The underlined number goes up 1. 600 is bigger!\n585 breaks the claim.",
+   "pic": {
+    "work": [
+     "585 breaks the claim."
+    ]
+   }
   },
   {
    "id": "W13",

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round: yes or no? · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=2d6e9e15"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 6: ROUND: YES OR NO? — the FIAB's Yes/No table (spots 6 and
+   9: "When rounding to the nearest thousand, which numbers round to …? Select Yes … Select No …"). Warm Up 👀 Watch card.
+   Rounding IN HIS WORDS (12/10): circled 0–4 → the underlined number stays the same; 5–9 → it goes up 1.
+     Which numbers round to 8000? · 7700: underline 7, circle 7 → goes up 1 → 8000: Yes · 8400: underline 8, circle 4 →
+     stays the same → 8000: Yes · 8600: circle 6 → goes up 1 → 9000: No.
+   The trap: close to 8000 is not always 8000 — 8600 is 9000. Numbers checked 12/10 (tools/videos/check.js). */
+const CHAPTER = { number: 6, title: 'Round: yes or no?', minutes: 1, language: 'en' };
+
+const ROW_X = 100, ROW_W = 1400, ROW_H = 100, ROW_Y = [250, 370, 490], SSZ = 80;   // big digits: each one gets its own ring
+const WY = 700, NY = 800, WX = 800;                      // the work and the rule under the table
+
+const tableRow = (p, items, y, t0, cols = ['Yes', 'No']) => {
+  const g = G(p, { o: 0 });
+  mk('rect', { x: ROW_X, y: y + 5, width: ROW_W, height: ROW_H, rx: 16, fill: '#e0e0e0' }, g);
+  mk('rect', { x: ROW_X, y, width: ROW_W, height: ROW_H, rx: 16, fill: '#ffffff', stroke: '#e0e0e0', 'stroke-width': 3 }, g);
+  tw(g, { o: 1 }, t0, .4);
+  const line = dLine(g, items, ROW_X + 60, y + ROW_H / 2 + SSZ * .35, t0, { size: SSZ, anchor: 'start' });
+  const btn = {};
+  cols.forEach((word, k) => {
+    const cx = ROW_X + ROW_W - 280 + k * 190, cy = y + ROW_H / 2;
+    const b = G(g, { x: cx, y: cy });
+    mk('rect', { x: -80, y: -33, width: 160, height: 70, rx: 14, fill: '#cfd8ea' }, b);
+    const face = mk('rect', { x: -80, y: -37, width: 160, height: 70, rx: 14, fill: '#ffffff', stroke: '#cfd8ea', 'stroke-width': 3 }, b);
+    put(face, { c_fill: '#ffffff', c_stroke: '#cfd8ea' });
+    const t = T(b, word, { x: 0, y: 12, size: 40, weight: 800, anchor: 'middle', fill: BLUE });
+    put(t, { c_fill: BLUE });
+    btn[word] = { b, face, t };
+  });
+  return { g, line, y, pick(word, t) { const { b, face, t: tx } = btn[word]; tw(face, { c_fill: '#d4edda', c_stroke: '#28a745' }, t, .3); tw(tx, { c_fill: '#155724' }, t, .3); dNudge(b, t); } };
+};
+// underline the thousands digit (piece 0) / ring the hundreds digit (piece 1) of a row's number
+const under = (r, t) => { const d = r.line.row[0]; const u = path(r.g, `M${d._px - d._w * .42} ${r.y + ROW_H / 2 + SSZ * .5}h${d._w * .84}`, { stroke: HUNS, 'stroke-width': 7 }, { d: 0 }); draw(u, t, .35); };
+const ring = (r, t) => { const d = r.line.row[1]; const c = mk('ellipse', { cx: d._px, cy: r.y + ROW_H / 2 + SSZ * .35 - SSZ * .36, rx: d._w * .66, ry: SSZ * .5, fill: 'none', stroke: ORANGE, 'stroke-width': 5 }, r.g); put(c, { o: 0 }); show(c, t, .3); };   // an oval the digit's own size
+const work = (p, from, to, t) => dLine(p, [from, ' → ', { t: to, fill: HUNS }], WX, WY, t, { size: 74 });
+const say = (p, str, t) => dText(p, str, WX, NY, t, { size: 44, fill: ORANGE, weight: 800 });
+
+const BEATS = [
+  ['intro', 'Round: yes or no?', titleBeat('Round: yes or no?', 'Round each number to the nearest thousand.')],
+
+  ['steps', 'Goes up 1', (m) => {
+    const p = panel(0);
+    // "Which numbers round to eight thousand?"
+    dAsk(p, 'When rounding to the nearest thousand, which numbers round to 8000?', ROW_X, 130, m('r1', -2.52), { w: ROW_W, size: 36 });
+    // "Seven thousand, seven hundred."
+    const r1 = tableRow(p, ['7', '7', '0', '0'], ROW_Y[0], m('r1'));
+    // "Underline the first seven. Circle the next seven."
+    under(r1, m('u1', .78)); ring(r1, m('u1', 2.68));
+    // "Seven is five to nine. So the underlined number goes up one."
+    const n1 = S.n1 = say(p, 'the underlined number goes up 1', m('g1', 2.5));
+    // "Eight thousand. Yes."
+    const w1 = S.w1 = work(p, '7700', '8000', m('a1'));
+    r1.pick('Yes', m('a1', 1.45));
+  }],
+
+  ['answer', 'Stays the same', (m) => {
+    const p = S.panel;
+    [S.n1, S.w1].forEach(e => hide(e, m('r2', -.1), .3));
+    // "Eight thousand, four hundred. Underline the eight. Circle the four."
+    const r2 = tableRow(p, ['8', '4', '0', '0'], ROW_Y[1], m('r2'));
+    under(r2, m('u2', .70)); ring(r2, m('u2', 2.13));
+    // "Four is zero to four. So the underlined number stays the same."
+    const n2 = say(p, 'the underlined number stays the same', m('s2', 3.64));
+    // "Eight thousand. Yes."
+    const w2 = work(p, '8400', '8000', m('s2', 5.08));
+    r2.pick('Yes', m('a2', 1.45));
+    // "Eight thousand, six hundred. Circle the six. It goes up one."
+    [n2, w2].forEach(e => hide(e, m('a2', 2.4), .3));
+    const r3 = tableRow(p, ['8', '6', '0', '0'], ROW_Y[2], m('a2', 2.54));
+    under(r3, m('u3', -.2)); ring(r3, m('u3', .67));
+    say(p, 'the underlined number goes up 1', m('u3', 1.93));
+    // "Nine thousand. No."
+    work(p, '8600', '9000', m('a3'));
+    r3.pick('No', m('a3', 1.53));
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // the right one above: 8600 rounds to 9000
+    dRight(p, ['8600', ' → ', { t: '9000', fill: HUNS }], 760, 380, m('w', -.3), { size: 84 });
+    // "Close to eight thousand is not always eight thousand."
+    dMistake(p, ['8600', ' → ', { t: '8000', fill: RED }], 800, 580, m('w'), null, { size: 84, strike: [2, 2], strikeAt: m('w', 2.64) });
+    // "Round it first. Then check."
+    dText(p, 'Round it first. Then check.', 800, 700, m('w2', .38), { size: 48, fill: RED, weight: 800 });
+  }, { minDur: 8.6 }],
+
+  ['wrap', 'Remember', rememberBeat([['Round each number.', 'w1'], ['Then check if it matches.', 'w2']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

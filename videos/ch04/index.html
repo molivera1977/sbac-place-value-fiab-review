@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts out of order · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=4a8276a0"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 4: PARTS OUT OF ORDER — the FIAB's symbol kind (spots 4 and
+   10: "Enter the symbol (<, >, or =) that goes in the box that makes this comparison true."). Warm Up 👀 Watch card.
+   HIS WORDS (Module 1.3 sheet): "Remember don't be confused by the order they give the numbers to you." Change each part to
+   its value, stack, add, compare.
+     817 □ 7 ones + 3 tens + 8 hundreds · 8 hundreds = 800, 3 tens = 30, 7 ones = 7 · add: 837 · 817 < 837 → <.
+   The trap: reading the digits in the order you see them (7 3 8). Some parts are big: 23 tens = 230, so
+   2 hundreds + 23 tens + 3 ones = 433. Numbers checked 12/10 (tools/videos/check.js).
+   Hundreds purple, tens blue, ones green; the site's three symbol buttons. */
+const CHAPTER = { number: 4, title: 'Parts out of order', minutes: 1, language: 'en' };
+
+const PX = 150, PY = 330, PSZ = 76;
+const SX = 820, SY = [520, 610, 700], SUM_Y = 810;       // the stack: values right-aligned at SX
+const KX = 1230;                                          // the symbol buttons and the comparison, at the right
+
+const slot = (p, x, y, t, size, stroke = '#94a3b8') => {
+  const r = mk('rect', { x: x - size * .38, y: y - size * .8, width: size * .76, height: size * .94, rx: size * .12, fill: '#ffffff', stroke, 'stroke-width': 5 }, p);
+  put(r, { o: 0 }); show(r, t, .4);
+  return r;
+};
+// the site's keypad: < = > as three big buttons; pick(sym, t) presses one
+function keypad(p, x, y, t0) {
+  const keys = {};
+  ['<', '=', '>'].forEach((sym, k) => {
+    const g = G(p, { x: x + (k - 1) * 120, y, o: 0 });
+    mk('rect', { x: -50, y: -46, width: 100, height: 92, rx: 16, fill: '#d6dbe0' }, g);
+    const face = mk('rect', { x: -50, y: -50, width: 100, height: 92, rx: 16, fill: '#ffffff', stroke: '#d6dbe0', 'stroke-width': 3 }, g);
+    put(face, { c_fill: '#ffffff', c_stroke: '#d6dbe0' });
+    T(g, sym, { x: 0, y: 14, size: 56, weight: 800, anchor: 'middle', fill: BLUE, font: MATH });
+    tw(g, { o: 1 }, t0 + k * .1, .4);
+    keys[sym] = { g, face };
+  });
+  return { pick(sym, t) { const { g, face } = keys[sym]; tw(face, { c_fill: '#d4edda', c_stroke: '#28a745' }, t, .3); dNudge(g, t); } };
+}
+
+const BEATS = [
+  ['intro', 'Parts out of order', titleBeat('Parts out of order', 'Which symbol goes in the box?')],
+
+  ['steps', 'Change each part', (m) => {
+    const p = panel(0);
+    dAsk(p, 'Enter the symbol (<, >, or =) that goes in the box that makes this comparison true.', 100, 130, .3, { w: 1400, size: 34 });
+    // "Here is eight hundred seventeen, blank, seven ones, plus three tens, plus eight hundreds."
+    const prob = S.prob = dLine(p, ['817', ' ', ' 0 ', ' ', { t: '7 ones', fill: ONES }, ' + ', { t: '3 tens', fill: TENS }, ' + ', { t: '8 hundreds', fill: HUNS }], PX, PY, m('d', -6.92), { size: PSZ, anchor: 'start' });
+    put(prob.row[2], { o: 0 });
+    S.box = slot(prob, prob.row[2]._px, PY, m('d', -5.11), PSZ);
+    dLater(prob, [4], m('d', -4.51)); dLater(prob, [5, 6], m('d', -3.13)); dLater(prob, [7, 8], m('d', -1.40));
+    S.keys = keypad(p, KX, 470, m('d', -5.11));
+    // "Remember, don't be confused by the order they give the numbers to you."
+    S.rule = dText(p, "Don't be confused by the order.", 520, 440, m('d', 1.09), { size: 44, fill: BLUE, weight: 800 });
+    [8, 6, 4].forEach((k, n) => dNudge(prob.row[k], m('d', 2.46 + n * .2)));      // "the order"
+    // "Change each part to its value." — the stack, each value under the one before, places lined up
+    hide(S.rule, m('v', 2.4), .3);
+    const lab = (str, fill, y, t) => dText(p, str, SX - 260, y - 14, t, { size: 40, fill, weight: 700, anchor: 'end' });
+    // "Eight hundreds is eight hundred."
+    lab('8 hundreds', HUNS, SY[0], m('v', 2.68)); dLine(p, [{ t: '800', fill: HUNS }], SX, SY[0], m('h', 1.08), { size: 72, anchor: 'end' });
+    // "Three tens is thirty."
+    lab('3 tens', TENS, SY[1], m('h', 2.27)); dLine(p, [{ t: '30', fill: TENS }], SX, SY[1], m('t', .89), { size: 72, anchor: 'end' });
+    // "Seven ones is seven."
+    lab('7 ones', ONES, SY[2], m('o', 0)); dLine(p, [{ t: '7', fill: ONES }], SX, SY[2], m('o', .99), { size: 72, anchor: 'end' });
+    dText(p, '+', SX - 190, SY[2] - 10, m('add'), { size: 64, weight: 700 });
+    // "Add them. Eight hundred thirty-seven."
+    const bar = path(p, `M${SX - 200} ${SY[2] + 26}H${SX + 10}`, { stroke: INK, 'stroke-width': 5 }, { d: 0 }); draw(bar, m('add', .3), .4);
+    const sum = dLine(p, [{ t: '8', fill: HUNS }, { t: '3', fill: TENS }, { t: '7', fill: ONES }], SX, SUM_Y, m('add', 1.09), { size: 76, anchor: 'end' });
+    dLater(sum, [1, 2], m('add', 1.88));
+  }],
+
+  ['answer', 'Then compare', (m) => {
+    const p = S.panel;
+    // "Eight hundred seventeen is less than eight hundred thirty-seven."
+    const c = dLine(p, ['817', ' < ', '837'], KX, 680, m('cmp'), { size: 76, card: ORANGE_BG });
+    dLater(c, [1], m('cmp', 1.83)); dLater(c, [2], m('cmp', 2.60));
+    // "The symbol is less than." — the button, then the box
+    S.keys.pick('<', m('s', .82));
+    const lt = dLine(S.prob, [{ t: '<', fill: BLUE }], S.prob.row[2]._px, PY, m('s', 1.0), { size: PSZ });
+    dNudge(lt.row[0], m('s', 1.1));
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // the right one above: change each part to its value
+    dRight(p, [{ t: '7 ones', fill: ONES }, ' + ', { t: '3 tens', fill: TENS }, ' + ', { t: '8 hundreds', fill: HUNS }, ' = ', '837'], 760, 290, m('w', -.3), { size: 56 });
+    // "Do not read the digits in the order you see them."
+    dMistake(p, [{ t: '7  3  8', fill: RED }], 800, 420, m('w', .51), null, { size: 70, strike: [0, 0], strikeAt: m('w', 2.22) });
+    // "Some parts are big. Twenty-three tens is two hundred thirty."
+    dText(p, 'Some parts are big.', 800, 540, m('w', 3.0), { size: 46, fill: BLUE, weight: 800 });
+    const a = dLine(p, [{ t: '23 tens', fill: TENS }, ' = ', { t: '230', fill: HUNS }], 800, 650, m('w2', 1.68), { size: 66 });
+    dLater(a, [1, 2], m('w2', 3.21));
+    // "So two hundreds, plus twenty-three tens, plus three ones, is four hundred thirty-three."
+    const b = dLine(p, [{ t: '2 hundreds', fill: HUNS }, ' + ', { t: '23 tens', fill: TENS }, ' + ', { t: '3 ones', fill: ONES }, ' = ', '433'], 800, 780, m('w3', .34), { size: 58, card: ORANGE_BG });
+    dLater(b, [1, 2], m('w3', 1.69)); dLater(b, [3, 4], m('w3', 3.21)); dLater(b, [5, 6], m('w3', 4.87));
+  }],
+
+  ['wrap', 'Remember', rememberBeat([["Don't be confused by the order.", 'w1'], ['Change each part to its value.', 'w2'], ['Add. Then compare.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

@@ -92,6 +92,7 @@ const isScored = q => !!q && !q.kind;
 const pointsOf = q => (!isScored(q) ? 0 : qType(q) === 'grid' ? q.rows.length : 1);
 const scoredCount = bank => (bank || []).reduce((t, q) => t + pointsOf(q), 0);   // POINTS, not questions
 const questionCount = bank => (bank || []).filter(isScored).length;               // "13 questions" (not 21 points)
+const videoCount = bank => (bank || []).filter(q => q && q.kind === 'watch').length;   // "7 videos": the Warm Up's 👀 Watch cards (12/10)
 // ✅✅ The real test's score (12/10, Marcos picked "Both" for the tests): a question is 1 point only when ALL of it is
 // right — a table, every row. Counted from the misses (saved per row, "A06.2", and brought back on a resume), the same
 // way the Teacher Dashboard counts it. Shown to students on Test A and Test B only; the Warm Up and the Practice don't.
@@ -820,7 +821,7 @@ function applyFormLocks(name) {
   // Warm Up: no limit. After a try the button shows the best score and what opens the Review.
   const bestW = bestScore(name, 'W'), nW = questionCount(window.FORM_W);
   setFormButton('W', '🔥 Warm Up',
-    !bestW ? `${nW} questions · 💡 reminders read to you`
+    !bestW ? `🎬 ${videoCount(window.FORM_W)} videos · ${nW} questions · 💡 reminders read to you`
     : passed(name, 'W') ? `✅ Best: ${bestW.score} of ${bestW.total} · do it again any time`
     : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Practice`,
     warmUpWait(name));

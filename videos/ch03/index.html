@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The missing digit · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=ebbb7136"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 3: THE MISSING DIGIT, the FIAB's typed kind (spot 3:
+   "What digit can you put in the box to make the comparison true?" — one digit; several work). Warm Up 👀 Watch card.
+     7□35 > 7461 · line up the places · start at the left: the thousands match, 7 and 7 · the box is in the hundreds ·
+     try 4 (the same as the other number): 7435 — the tens tell, 3 < 6, so 7435 is less: 4 does not work · try 5:
+     7535 is greater: 5 works, so do 6, 7, 8 and 9 → type one digit.
+   The trap: the same digit as the other number — the place after the box decides. Numbers checked 12/10 (none on a site
+   question, the real test or his Module 1 lessons): tools/videos/check.js in the site folder.
+   Hundreds purple, tens blue, ones green (the kit's place colours). */
+const CHAPTER = { number: 3, title: 'The missing digit', minutes: 1, language: 'en' };
+
+const PX = 150, PY = 175, PSZ = 100;
+const COLS = [250, 450, 650, 850];                       // thousands, hundreds, tens, ones (wide: their names are long)
+const TOP_Y = 565, BOT_Y = 695, LAB_Y = 448, SZ = 100;
+const DCOL = [INK, HUNS, TENS, ONES];
+const TRY_X = 1270;                                       // the tries, at the right
+
+const digit = (p, d, k, y, t, fill = DCOL[k]) => dLine(p, [{ t: String(d), fill }], COLS[k], y, t, { size: SZ });
+const slot = (p, x, y, t, size = SZ, stroke = '#94a3b8') => {
+  const r = mk('rect', { x: x - size * .38, y: y - size * .8, width: size * .76, height: size * .94, rx: size * .12, fill: '#ffffff', stroke, 'stroke-width': 5 }, p);
+  put(r, { o: 0 }); show(r, t, .4);
+  return r;
+};
+const band = (p, k, fill, t0, t1) => {
+  const r = mk('rect', { x: COLS[k] - 80, y: LAB_Y - 46, width: 160, height: BOT_Y - LAB_Y + 82, rx: 20, fill }, p);
+  p.insertBefore(r, p.firstChild);
+  put(r, { o: 0 }); show(r, t0, .4);
+  if (t1 != null) hide(r, t1, .4);
+  return r;
+};
+const cross = (p, x, y, t, s = 26) => {
+  const c = path(p, `M${x - s} ${y - s}L${x + s} ${y + s}M${x + s} ${y - s}L${x - s} ${y + s}`, { stroke: RED, 'stroke-width': 9 }, { d: 0 });
+  draw(c, t, .35);
+  return c;
+};
+
+const BEATS = [
+  ['intro', 'The missing digit', titleBeat('The missing digit', 'What digit can go in the box?')],
+
+  ['steps', 'Try a digit', (m) => {
+    const p = panel(0);
+    // "Here is seven thousand, blank, thirty-five, is greater than, seven thousand, four hundred sixty-one."
+    const prob = S.prob = dLine(p, ['7', ' 0 ', '3', '5', ' > ', '7', '4', '6', '1'], PX, PY, m('s1', -7.92), { size: PSZ, anchor: 'start' });
+    put(prob.row[1], { o: 0 });                                                // the box's place
+    slot(prob, prob.row[1]._px, PY, m('s1', -6.53), PSZ);                      // "blank"
+    dLater(prob, [2, 3], m('s1', -5.73));                                      // "thirty-five"
+    dLater(prob, [4], m('s1', -4.30));                                         // "is greater than"
+    dLater(prob, [5], m('s1', -3.34));                                         // "seven thousand"
+    dLater(prob, [6], m('s1', -1.95));                                         // "four hundred"
+    dLater(prob, [7, 8], m('s1', -1.21));                                      // "sixty-one"
+    const card = dCard(p, PX - 52, PY - 112, prob.row.w + 104, 160, BLUE_BG, .3);
+    p.insertBefore(card, p.firstChild);
+    dText(p, '✏️ One digit:', PX + prob.row.w + 330, PY - 30, .3, { size: 40, fill: BLUE, weight: 700, anchor: 'end' });
+    S.box = dEntry(p, PX + prob.row.w + 350, PY, .3, { w: 120, size: PSZ });
+    dAsk(p, 'What digit can you put in the box to make the comparison true?', 150, 330, m('s1', -.6), { w: 1300, size: 38 });
+    // "Line up the places." — the two numbers come down, place under place
+    const top = S.top = [[0, 0], [2, 2], [3, 3]].map(([i, k], n) => {
+      const d = digit(p, prob.row[i].textContent, k, TOP_Y, m('s1', n * .08));
+      dFly(d, [0], [prob.row[i]._px, PY], m('s1', n * .08), .8);
+      return d;
+    });
+    const bot = S.bot = [[5, 0], [6, 1], [7, 2], [8, 3]].map(([i, k], n) => {
+      const d = digit(p, prob.row[i].textContent, k, BOT_Y, m('s1', .3 + n * .08));
+      dFly(d, [0], [prob.row[i]._px, PY], m('s1', .3 + n * .08), .8);
+      return d;
+    });
+    const box = S.slot = slot(p, COLS[1], TOP_Y, m('s1', .2));
+    // "Start at the left. The thousands match. Seven and seven."
+    dText(p, 'thousands', COLS[0], LAB_Y, m('s2', 1.95), { size: 38, fill: INK, weight: 700 });
+    dNudge(top[0].row[0], m('s2', 3.59)); dNudge(bot[0].row[0], m('s2', 4.42));
+    dTick(p, COLS[0], BOT_Y + 70, m('s2', 4.6));
+    // "The box is in the hundreds."
+    band(p, 1, HUNS_BG, m('s3', .9), m('t', .2));
+    dText(p, 'hundreds', COLS[1], LAB_Y, m('s3', 1.05), { size: 38, fill: HUNS, weight: 700 });
+    tw(box, { c_stroke: HUNS }, m('s3', .9), .4);
+    // "Try four, the same as the other number."
+    const four = S.four = digit(p, 4, 1, TOP_Y, m('try4', .38));
+    dNudge(bot[1].row[0], m('try4', 1.92));                                    // "the other number"
+    // "Seven thousand, four hundred thirty-five." — the first try, written out at the right
+    const t1 = dLine(p, ['7', { t: '4', fill: HUNS }, '35', ' > ', '7461'], TRY_X, TOP_Y, m('n4'), { size: 66 });
+    dLater(t1, [1], m('n4', 1.48)); dLater(t1, [2], m('n4', 2.24)); dLater(t1, [3, 4], m('n4', 2.9));
+    // "Look at the tens. Three is less than six."
+    band(p, 2, TENS_BG, m('t', .45));
+    dText(p, 'tens', COLS[2], LAB_Y, m('t', .5), { size: 38, fill: TENS, weight: 700 });
+    dNudge(top[1].row[0], m('t', 1.55)); dNudge(bot[2].row[0], m('t', 2.76));
+    const lt = S.lt = dLine(p, [{ t: '3', fill: TENS }, ' < ', { t: '6', fill: TENS }], TRY_X, 830, m('t', 1.55), { size: 60 });
+    dLater(lt, [1], m('t', 2.23)); dLater(lt, [2], m('t', 2.76));
+    // "So four does not work."
+    cross(p, TRY_X + t1.row.w / 2 + 56, TOP_Y - 22, m('no', 1.14));
+    tw(four.row[0], { o: .25 }, m('no', 1.14), .4);
+  }],
+
+  ['answer', 'Type one digit', (m) => {
+    const p = S.panel;
+    // "Try five. Seven thousand, five hundred thirty-five is greater. Five works."
+    hide(S.four, m('try5'), .3);
+    hide(S.lt, m('try5'), .3);                                                 // the tens note makes room for the digits that work
+    const five = digit(p, 5, 1, TOP_Y, m('try5', .34));
+    const t2 = dLine(p, ['7', { t: '5', fill: HUNS }, '35', ' > ', '7461'], TRY_X, BOT_Y, m('n5'), { size: 66 });
+    dLater(t2, [1], m('n5', 1.48)); dLater(t2, [2], m('n5', 2.27)); dLater(t2, [3, 4], m('n5', 3.21));
+    dTick(p, TRY_X + t2.row.w / 2 + 60, BOT_Y - 22, m('yes', .3));
+    // "So do six, seven, eight, and nine."
+    const chips = ['5', '6', '7', '8', '9'].map((d, k) => {
+      const at = [m('n5', 4.20), m('all', .60), m('all', 1.51), m('all', 2.44), m('all', 3.01)][k], x = TRY_X - 220 + k * 110, y = 838;
+      const g = G(p, { x, y: y - 24, o: 0, s: .6 });
+      mk('rect', { x: -44, y: -44, width: 88, height: 88, rx: 18, fill: '#d4edda', stroke: '#28a745', 'stroke-width': 4 }, g);
+      T(g, d, { x: 0, y: 20, size: 60, fill: '#155724', weight: 700, anchor: 'middle', font: MATH });
+      tw(g, { o: 1, s: 1 }, at, .4, back);
+      return g;
+    });
+    // "Type one digit." — one of them goes in the box
+    const e = S.box.type('5', m('type', .38));
+    dFly(e, [0], [TRY_X - 220, 814], m('type', .38), .8);
+    dNudge(chips[0], m('type'));
+    dNudge(five.row[0], m('yes', .3));
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // the two numbers, stacked, on the left: the box holds the same digit as the other number
+    const cx = [190, 300, 410, 520], y1 = 430, y2 = 550, sz = 84;
+    [[0, '7'], [2, '3'], [3, '5']].forEach(([k, d]) => dLine(p, [{ t: d, fill: DCOL[k] }], cx[k], y1, .4, { size: sz }));
+    slot(p, cx[1], y1, .4, sz, HUNS);
+    dLine(p, [{ t: '4', fill: HUNS }], cx[1], y1, .4, { size: sz });
+    '7461'.split('').forEach((d, k) => dLine(p, [{ t: d, fill: DCOL[k] }], cx[k], y2, .4, { size: sz }));
+    // "The same digit is a trap." — the right one above, the trap in red below
+    const R = 1130;
+    dRight(p, ['7', { t: '5', fill: HUNS }, '35', ' > ', '7461'], R - 40, 400, m('w', -.2), { size: 72 });
+    dMistake(p, ['7', { t: '4', fill: RED }, '35', ' > ', '7461'], R, 600, m('w'), null, { size: 72, strike: [1, 1], strikeAt: m('w', 1.28) });
+    dText(p, 'The same digit is a trap.', R, 700, m('w', 1.28), { size: 42, fill: RED, weight: 700 });
+    // "Check the place after the box." — the tens decide
+    [[cx[2], y1], [cx[2], y2]].forEach(([x, y], n) => {
+      const r = mk('circle', { cx: x, cy: y - sz * .33, r: 50, fill: 'none', stroke: TENS, 'stroke-width': 6 }, p);
+      put(r, { o: 0 }); show(r, m('w2', .85 + n * .2), .3);
+    });
+  }, { minDur: 8.6 }],
+
+  ['wrap', 'Remember', rememberBeat([['Line up the places.', 'w1'], ['Find the first places that are different.', 'w2'], ['Try a digit. Check the places after it.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

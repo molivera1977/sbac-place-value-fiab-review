@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>True or false? Change each side first · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=22b09e2b"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 1: TRUE OR FALSE? CHANGE EACH SIDE FIRST — the FIAB's
+   True/False table of comparisons (spots 1 and 8: "Select True or False for each comparison."). Warm Up 👀 Watch card.
+     638 = 600 + 30 + 8 · change each side to a number: 638 = 638 → True.
+     712 > 7 hundreds + 2 tens + 1 one · the right side is 721 · is 712 greater than 721? No → False.
+   The trap: 59 < 5 tens + 9 ones — both sides are 59: equal is not less → False.
+   The table is the site's own (white rows, the True / False buttons). Numbers checked 12/10 (tools/videos/check.js).
+   Hundreds purple, tens blue, ones green. */
+const CHAPTER = { number: 1, title: 'True or false? Change each side first', minutes: 1, language: 'en' };
+
+const ROW_X = 100, ROW_W = 1400, ROW_H = 100, ROW_Y = [230, 350], SSZ = 58;
+const W1 = 620, W2 = 760, WX = 800;                     // the work under the table: two lines
+
+/* one row of the site's table: the statement (dLine items) on the left, the two buttons on the right.
+   Returns { g, line, pick(word, t) } — pick turns that button green (the site's "correct"). */
+const tableRow = (p, items, y, t0, cols = ['True', 'False']) => {
+  const g = G(p, { o: 0 });
+  mk('rect', { x: ROW_X, y: y + 5, width: ROW_W, height: ROW_H, rx: 16, fill: '#e0e0e0' }, g);
+  mk('rect', { x: ROW_X, y, width: ROW_W, height: ROW_H, rx: 16, fill: '#ffffff', stroke: '#e0e0e0', 'stroke-width': 3 }, g);
+  tw(g, { o: 1 }, t0, .4);
+  const line = dLine(g, items, ROW_X + 40, y + ROW_H / 2 + SSZ * .35, t0, { size: SSZ, anchor: 'start' });
+  const btn = {};
+  cols.forEach((word, k) => {
+    const cx = ROW_X + ROW_W - 280 + k * 190, cy = y + ROW_H / 2;
+    const b = G(g, { x: cx, y: cy });
+    mk('rect', { x: -80, y: -33, width: 160, height: 70, rx: 14, fill: '#cfd8ea' }, b);
+    const face = mk('rect', { x: -80, y: -37, width: 160, height: 70, rx: 14, fill: '#ffffff', stroke: '#cfd8ea', 'stroke-width': 3 }, b);
+    put(face, { c_fill: '#ffffff', c_stroke: '#cfd8ea' });
+    const t = T(b, word, { x: 0, y: 12, size: 40, weight: 800, anchor: 'middle', fill: BLUE });
+    put(t, { c_fill: BLUE });
+    btn[word] = { b, face, t };
+  });
+  return { g, line, pick(word, t) { const { b, face, t: tx } = btn[word]; tw(face, { c_fill: '#d4edda', c_stroke: '#28a745' }, t, .3); tw(tx, { c_fill: '#155724' }, t, .3); dNudge(b, t); } };
+};
+const cross = (p, x, y, t, s = 26) => { const c = path(p, `M${x - s} ${y - s}L${x + s} ${y + s}M${x + s} ${y - s}L${x - s} ${y + s}`, { stroke: RED, 'stroke-width': 9 }, { d: 0 }); draw(c, t, .35); return c; };
+
+const BEATS = [
+  ['intro', 'True or false?', titleBeat('True or false?', 'Change each side first.')],
+
+  ['steps', 'Change each side', (m) => {
+    const p = panel(0);
+    dAsk(p, 'Select True or False for each comparison.', ROW_X, 130, .3, { w: ROW_W, size: 46 });
+    // "Here is six hundred thirty-eight, equals, six hundred, plus thirty, plus eight."
+    const r1 = S.r1 = tableRow(p, ['638', ' = ', { t: '600', fill: HUNS }, ' + ', { t: '30', fill: TENS }, ' + ', { t: '8', fill: ONES }], ROW_Y[0], m('s1', -6.27));
+    dLater(r1.line, [1], m('s1', -4.18)); dLater(r1.line, [2], m('s1', -3.40)); dLater(r1.line, [3, 4], m('s1', -1.84)); dLater(r1.line, [5, 6], m('s1', -.83));
+    // "Change each side to a number."
+    dNudge(r1.line.row[0], m('s1', .6)); dNudge(r1.line.row[4], m('s1', .85));
+    // "Six hundred, plus thirty, plus eight, is six hundred thirty-eight."
+    const w1 = S.w1 = dLine(p, [{ t: '600', fill: HUNS }, ' + ', { t: '30', fill: TENS }, ' + ', { t: '8', fill: ONES }, ' = ', '638'], WX, W1, m('s1', 2.34), { size: 74 });
+    dLater(w1, [1, 2], m('s2', 1.46)); dLater(w1, [3, 4], m('s2', 2.47)); dLater(w1, [5, 6], m('s2', 3.37));
+    // "Six hundred thirty-eight equals six hundred thirty-eight."
+    const w2 = S.w2 = dLine(p, ['638', ' = ', '638'], WX, W2, m('s3'), { size: 74, card: ORANGE_BG });
+    dLater(w2, [1], m('s3', 1.48)); dLater(w2, [2], m('s3', 2.02));
+    // "So it is true."
+    r1.pick('True', m('t', .67));
+  }],
+
+  ['answer', 'Then compare', (m) => {
+    const p = S.panel;
+    [S.w1, S.w2].forEach(e => hide(e, m('r2'), .3));
+    // "Next. Seven hundred twelve, is greater than, seven hundreds, two tens, and one one."
+    const r2 = tableRow(p, ['712', ' > ', { t: '7 hundreds', fill: HUNS }, ' + ', { t: '2 tens', fill: TENS }, ' + ', { t: '1 one', fill: ONES }], ROW_Y[1], m('r2', 1.0));
+    dLater(r2.line, [1], m('r2', 2.98)); dLater(r2.line, [2], m('r2', 4.06)); dLater(r2.line, [3, 4], m('r2', 5.35)); dLater(r2.line, [5, 6], m('r2', 6.54));
+    // "Change the right side. That is seven hundred twenty-one."
+    [2, 4, 6].forEach((k, n) => dNudge(r2.line.row[k], m('c', .61 + n * .12)));
+    const a = dLine(p, [{ t: '7 hundreds', fill: HUNS }, ' + ', { t: '2 tens', fill: TENS }, ' + ', { t: '1 one', fill: ONES }, ' = ', '721'], WX, W1, m('c', 1.82), { size: 64 });
+    dLater(a, [5, 6], m('v', .65));
+    // "Is seven hundred twelve greater than seven hundred twenty-one?"
+    const b = dLine(p, ['712', ' > ', '721', ' ?'], WX, W2, m('cmp', .31), { size: 74, card: ORANGE_BG });
+    dLater(b, [1], m('cmp', 1.52)); dLater(b, [2], m('cmp', 2.17)); dLater(b, [3], m('cmp', 2.93));
+    // "No. So it is false."
+    cross(p, WX + b.row.w / 2 + 70, W2 - 24, m('cmp', 4.03));
+    r2.pick('False', m('f', 1.72));
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "Fifty-nine, is less than, five tens and nine ones." — the trap, in red
+    const bad = dLine(p, ['59', ' ', { t: '<', fill: RED }, ' ', { t: '5 tens', fill: TENS }, ' + ', { t: '9 ones', fill: ONES }], 800, 600, m('w'), { size: 80, card: RED_BG });
+    dLater(bad, [2], m('w', .98)); dLater(bad, [4], m('w', 1.89)); dLater(bad, [5, 6], m('w', 2.80));
+    // "Both sides are fifty-nine." — the right one above it
+    const right = dRight(p, ['59', ' = ', { t: '5 tens', fill: TENS }, ' + ', { t: '9 ones', fill: ONES }], 760, 380, m('w2'), { size: 80 });
+    dNudge(right.row[1], m('w2', 1.01));
+    // "Equal is not less. So it is false." — a slash through the <
+    const lt = bad.row[2];
+    draw(path(bad, `M${lt._px - 26} ${600 - 4}L${lt._px + 26} ${600 - 66}`, { stroke: RED, 'stroke-width': 7 }, { d: 0 }), m('w3', .65), .4);
+    dText(p, 'Equal is not less.', 800, 720, m('w2', 2.19), { size: 46, fill: RED, weight: 700 });
+  }],
+
+  ['wrap', 'Remember', rememberBeat([['Change each side to a number.', 'w1'], ['Then compare.', 'w2'], ['Equal is not less, and not greater.', 'w3']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

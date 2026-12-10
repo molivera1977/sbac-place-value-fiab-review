@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 times as large · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=124afcb9"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 5: 10 TIMES AS LARGE — the FIAB's choice kind (spots 5 and 11:
+   "Select the statement that explains how the values of the numbers … and … are different."). Warm Up 👀 Watch card.
+   His place-value chart with the move to the left; the test's words "10 times as large" tied to his "10 times more"
+   (12/10: his ×10 wording not given → both).
+     9 and 90 · 9 in the ones place · 90: the 9 moves one place to the left, to the tens · each place is 10 times the place
+     to its right → 90 is 10 times as large as 9 — that means 10 times more.
+   The trap: one place to the left is 10 times, not 100 — count the places. Numbers checked 12/10 (tools/videos/check.js). */
+const CHAPTER = { number: 5, title: '10 times as large', minutes: 1, language: 'en' };
+
+const CX = [470, 690, 910, 1130], CW = 200;               // thousands, hundreds, tens, ones
+const HEAD_Y = 330, R1 = 470, R2 = 610;
+const NAMES = ['thousands', 'hundreds', 'tens', 'ones'], PCOL = [INK, HUNS, TENS, ONES];   // (COL is the engine's)
+
+const BEATS = [
+  ['intro', '10 times as large', titleBeat('10 times as large', 'Use the chart.')],
+
+  ['steps', 'One place to the left', (m) => {
+    const p = panel(0);
+    dAsk(p, 'Select the statement that explains how the values of the numbers 9 and 90 are different.', 100, 130, m('a', -2.22), { w: 1400, size: 31 });
+    // the place-value chart
+    const chart = S.chart = G(p, { o: 0 });
+    CX.forEach((x, k) => {
+      mk('rect', { x: x - CW / 2, y: HEAD_Y - 62, width: CW, height: 84, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 3 }, chart);
+      T(chart, NAMES[k], { x, y: HEAD_Y - 6, size: 36, weight: 700, anchor: 'middle', fill: PCOL[k] });
+      [R1, R2].forEach(y => mk('rect', { x: x - CW / 2, y: y - 96, width: CW, height: 124, rx: 12, fill: '#ffffff', stroke: '#e2e8f0', 'stroke-width': 3 }, chart));
+    });
+    tw(chart, { o: 1 }, m('a', .3), .5);
+    // "Put nine in the chart. It is in the ones place."
+    const nine = dLine(p, [{ t: '9', fill: ONES }], CX[3], R1, m('a', .28), { size: 96 });
+    dText(p, '9', 250, R1 - 10, m('a', .28), { size: 64, weight: 800 });
+    const onesHead = mk('rect', { x: CX[3] - CW / 2, y: HEAD_Y - 62, width: CW, height: 84, rx: 12, fill: 'none', stroke: ONES, 'stroke-width': 6 }, p);
+    put(onesHead, { o: 0 }); show(onesHead, m('a', 2.2), .3); hide(onesHead, m('b', 1.3), .3);
+    // "Now ninety. The nine moves one place to the left. To the tens."
+    dText(p, '90', 250, R2 - 10, m('b', .34), { size: 64, weight: 800 });
+    const nine2 = dLine(p, [{ t: '9', fill: TENS }], CX[3], R2, m('b', 1.52), { size: 96 });
+    tw(nine2, { x: CX[2] - CX[3] }, m('b', 1.92), 1.2);
+    const arrow = path(p, `M${CX[3]} ${R1 + 40}C${CX[3] - 40} ${R1 + 90} ${CX[2] + 60} ${R2 - 150} ${CX[2] + 10} ${R2 - 110}`, { stroke: ORANGE, 'stroke-width': 6, fill: 'none' }, { d: 0 });
+    draw(arrow, m('b', 2.27), .8);
+    dLine(p, [{ t: '0', fill: ONES }], CX[3], R2, m('b', 4.09), { size: 96 });
+    const tensHead = mk('rect', { x: CX[2] - CW / 2, y: HEAD_Y - 62, width: CW, height: 84, rx: 12, fill: 'none', stroke: TENS, 'stroke-width': 6 }, p);
+    put(tensHead, { o: 0 }); show(tensHead, m('b', 4.43), .3);
+    // "Each place is ten times the place to its right."
+    [0, 1, 2].forEach(k => {
+      const lab = dText(p, '× 10', (CX[k] + CX[k + 1]) / 2, HEAD_Y - 92, m('x', .91 + k * .15), { size: 34, fill: ORANGE, weight: 800 });
+      return lab;
+    });
+    S.nine = nine;
+  }],
+
+  ['answer', '10 times as large', (m) => {
+    const p = panel(0);
+    dAsk(p, 'Select the statement that explains how the values of the numbers 9 and 90 are different.', 100, 130, 0, { w: 1400, size: 31 });
+    // the site's four choices
+    const ch = dChoices(p, [['90 is 1 time as large as 9.'], ['90 is 10 times as large as 9.'], ['90 is 100 times as large as 9.'], ['90 is 1000 times as large as 9.']], 300, 250, .2, { w: 1000, h: 92, size: 46 });
+    // "So ninety is ten times as large as nine."
+    ch[1].glow(m('say', 1.15));
+    // "That means ninety is ten times more than nine."
+    dText(p, 'That means 90 is 10 times more than 9.', 800, 800, m('more', .3), { size: 48, fill: BLUE, weight: 800 });
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // "One place to the left is ten times." — the right one above
+    dRight(p, ['90 is 10 times as large as 9.'], 760, 330, m('w', 1.34), { size: 56 });
+    // "Not one hundred."
+    dMistake(p, [{ t: '90 is 100 times as large as 9.', fill: RED }], 800, 520, m('w', 2.81), null, { size: 56, strike: [0, 0], strikeAt: m('w', 3.40) });
+    // "Count how many places the digit moved."
+    dText(p, 'Count how many places the digit moved: 1 place.', 800, 680, m('w', 4.39), { size: 46, fill: BLUE, weight: 800 });
+  }, { minDur: 8.8 }],
+
+  ['wrap', 'Remember', rememberBeat([['One place to the left: 10 times as large.', 'w1'], ['Count the places.', 'w2']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

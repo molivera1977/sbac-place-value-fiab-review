@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round · SBAC Practice Place Value</title>
+<link rel="stylesheet" href="../lib/engine.css?v=fa68c4a8">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js?v=2e8bdb31"></script>
+<script src="../lib/pv.js?v=f13ab8e2"></script>
+<script src="../lib/embed.js?v=3bc13d2d"></script>
+<script src="audio/en/timings.js?v=6e29f883"></script>
+<script>
+'use strict';
+/* Mr. O's 4th grade · SBAC Practice: Place Value FIAB · video 2: ROUND, the FIAB's typed kind (spots 2, 7 and 12:
+   "Round … to the nearest … Enter your answer in the response box."). Warm Up 👀 Watch card.
+   IN HIS WORDS (Marcos 12/10): "if the circled numbers are 0, 1, 2, 3, or 4, the underlined stays the same; if the circled
+   numbers are 5, 6, 7, 8, or 9, the underlined number goes up 1" — never "round up / round down" ("always get confused
+   with going up 1 or going down 1").
+     Round 2461 to the nearest hundred · underline the hundreds digit: 4 · circle the digit to its right: 6 · 0–4 or 5–9?
+     6 is 5 to 9: the underlined number goes up 1, 4 becomes 5 · the digits after it become zeros → 2500.
+     Then 7529: underline 5, circle 2 · 2 is 0 to 4: the underlined number stays the same → 7500.
+   The trap (his): the underlined number going DOWN — 7529 → 7400. Numbers checked 12/10 (tools/videos/check.js).
+   Hundreds purple (the underlined place), the circled digit ringed orange. */
+const CHAPTER = { number: 2, title: 'Round', minutes: 1, language: 'en' };
+
+const COLS = [300, 440, 580, 720], N_Y = 470, R_Y = 660, NSZ = 120;
+const CARD_X = 880, CARD_W = 680, CA_Y = 300, CB_Y = 500, CARD_H = 170;
+const dig = (p, d, k, y, t, { size = NSZ, fill = INK } = {}) => dLine(p, [{ t: String(d), fill }], COLS[k], y, t, { size });
+
+// a rule card: its digits appear one by one as Ava says them; its words appear when she says them
+function ruleCard(p, y, digits, times) {
+  const g = G(p, { x: 0, y: 0, o: 0 });
+  const box = mk('rect', { x: CARD_X, y, width: CARD_W, height: CARD_H, rx: 24, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 4 }, g);
+  tw(g, { o: 1 }, times[0] - .2, .3);
+  const ds = digits.map((d, i) => {
+    const t = T(g, d, { x: CARD_X + 140 + i * 100, y: y + 82, size: 66, weight: 700, anchor: 'middle', font: MATH });
+    put(t, { o: 0 }); show(t, times[i], .25);
+    return t;
+  });
+  return { g, box, ds, y };
+}
+const ruleSay = (c, str, t) => { const s = T(c.g, str, { x: CARD_X + CARD_W / 2, y: c.y + 140, size: 32, weight: 800, anchor: 'middle', fill: ORANGE }); put(s, { o: 0 }); show(s, t, .4); return s; };
+const ruleLight = (c, t) => tw(c.box, { c_stroke: ORANGE, c_fill: SUN_BG }, t, .4);
+const underline = (p, k, y, t, color = HUNS) => { const u = path(p, `M${COLS[k] - 46} ${y + 22}L${COLS[k] + 46} ${y + 22}`, { stroke: color, 'stroke-width': 9 }, { d: 0 }); draw(u, t, .4); return u; };
+const ring = (p, k, y, t) => { const r = mk('circle', { cx: COLS[k], cy: y - NSZ * .36, r: 62, fill: 'none', stroke: ORANGE, 'stroke-width': 7 }, p); put(r, { o: 0 }); show(r, t, .3); return r; };
+
+const BEATS = [
+  ['intro', 'Round', titleBeat('Round', 'Underline, then circle.')],
+
+  ['steps', 'Underline, circle, look', (m) => {
+    const p = panel(0);
+    const ex1 = S.ex1 = [];
+    // "Round two thousand, four hundred sixty-one, to the nearest hundred."
+    ex1.push(dAsk(p, 'Round 2461 to the nearest hundred.', 150, 130, m('u', -5.42), { w: 1300, size: 48 }));
+    const top = S.top = ['2', '4', '6', '1'].map((d, k) => dig(p, d, k, N_Y, [m('u', -5.01), m('u', -3.76), m('u', -3.00), m('u', -3.00)][k], { fill: k === 1 ? HUNS : INK }));
+    ex1.push(...top);
+    dText(p, '✏️ Your answer:', 1150, 830, .3, { size: 40, fill: BLUE, weight: 700, anchor: 'end' });
+    S.box = dEntry(p, 1170, 830, .3, { w: 300, size: 76 });
+    // "Underline the hundreds digit. Four."
+    const band = mk('rect', { x: COLS[1] - 70, y: 270, width: 140, height: R_Y - 270 + 46, rx: 22, fill: HUNS_BG }, p);
+    p.insertBefore(band, p.firstChild); put(band, { o: 0 }); show(band, m('u', .78), .4); ex1.push(band);
+    ex1.push(dText(p, 'hundreds', COLS[1], 315, m('u', .78), { size: 38, fill: HUNS, weight: 700 }));
+    ex1.push(underline(p, 1, N_Y, m('u', .2)));
+    dNudge(top[1].row[0], m('u', 2.29));
+    // "Circle the digit to its right. Six."
+    ex1.push(ring(p, 2, N_Y, m('c', .55)));
+    dNudge(top[2].row[0], m('c', 2.20));
+    // "Is it zero, one, two, three, or four? Or five, six, seven, eight, or nine?"
+    S.cardA = ruleCard(p, CA_Y, ['0', '1', '2', '3', '4'], [.38, 1.19, 1.87, 2.63, 3.41].map(s => m('look', s)));
+    S.cardB = ruleCard(p, CB_Y, ['5', '6', '7', '8', '9'], [4.67, 5.40, 6.35, 7.23, 8.00].map(s => m('look', s)));
+    // "Six is five to nine. So the underlined number goes up one."
+    ruleLight(S.cardB, m('g', .7));
+    ruleSay(S.cardB, 'the underlined number goes up 1', m('up', .53));
+    const plus = dText(p, '+1', COLS[1] + 4, (N_Y + R_Y) / 2 - 2, m('up', 1.78), { size: 46, fill: ORANGE, weight: 800 }); ex1.push(plus);   // between the 4 and the 5 it becomes
+    // "Four becomes five." — the new number starts under the old one
+    const r0 = dig(p, 2, 0, R_Y, m('up', 2.78)), r1 = dig(p, 5, 1, R_Y, m('up', 3.59), { fill: ORANGE });
+    // "The digits after it become zeros."
+    const r2 = dig(p, 0, 2, R_Y, m('z', 1.62)), r3 = dig(p, 0, 3, R_Y, m('z', 1.8));
+    ex1.push(r0, r1, r2, r3);
+  }],
+
+  ['answer', 'Type the number', (m) => {
+    const p = S.panel;
+    // "Two thousand, five hundred."
+    const glow = mk('rect', { x: COLS[0] - 70, y: R_Y - 125, width: COLS[3] - COLS[0] + 140, height: 160, rx: 26, fill: 'none', stroke: ORANGE, 'stroke-width': 6 }, p);
+    put(glow, { o: 0 }); show(glow, m('a'), .4); S.ex1.push(glow);
+    const typed1 = S.box.type('2500', m('a', 1.53));
+    // "Now seven thousand, five hundred twenty-nine." — the first example makes room
+    S.ex1.forEach(e => hide(e, m('ex2', -.1), .35));
+    hide(typed1, m('ex2', -.1), .35);
+    tw(S.cardB.box, { c_stroke: '#cbd5e1', c_fill: '#ffffff' }, m('ex2'), .4);
+    dAsk(p, 'Round 7529 to the nearest hundred.', 150, 130, m('ex2', .2), { w: 1300, size: 48 });
+    const top = ['7', '5', '2', '9'].map((d, k) => dig(p, d, k, N_Y, [m('ex2', .41), m('ex2', 1.85), m('ex2', 2.70), m('ex2', 2.70)][k], { fill: k === 1 ? HUNS : INK }));
+    // "Underline the five. Circle the two. Two is zero to four."
+    const band = mk('rect', { x: COLS[1] - 70, y: 270, width: 140, height: R_Y - 270 + 46, rx: 22, fill: HUNS_BG }, p);
+    p.insertBefore(band, p.firstChild); put(band, { o: 0 }); show(band, m('c2', .4), .4);
+    underline(p, 1, N_Y, m('c2', .3)); dNudge(top[1].row[0], m('c2', .65));
+    ring(p, 2, N_Y, m('c2', 1.9)); dNudge(top[2].row[0], m('c2', 3.17));
+    // "So the underlined number stays the same."
+    ruleLight(S.cardA, m('s', .8));
+    ruleSay(S.cardA, 'the underlined number stays the same', m('s', 3.81));
+    // "Seven thousand, five hundred."
+    dig(p, 7, 0, R_Y, m('a2', 0)); dig(p, 5, 1, R_Y, m('a2', 1.46), { fill: HUNS });
+    dig(p, 0, 2, R_Y, m('a2', 1.82)); dig(p, 0, 3, R_Y, m('a2', 2.0));
+    S.box.type('7500', m('a2', 1.82));
+  }],
+
+  ['mistake', 'Watch out', (m) => {
+    const p = panel(0);
+    dWatchOut(p, .3, 800, 110);
+    // the right one above: 7529 → 7500 (it stays the same)
+    dRight(p, ['7529', ' → ', { t: '7500', fill: HUNS }], 760, 360, m('w', -.3), { size: 84 });
+    // "The underlined number never goes down." — the trap: the 5 went down to 4
+    dMistake(p, ['7529', ' → ', { t: '7400', fill: RED }], 800, 560, m('w', .24), null, { size: 84, strike: [2, 2], strikeAt: m('w', 1.96) });
+    dText(p, 'The underlined number never goes down.', 800, 670, m('w', 1.26), { size: 46, fill: RED, weight: 800 });
+    // "It stays the same, or it goes up one."
+    const chip = (str, x, t) => { const g = G(p, { x, y: 790, o: 0, s: .8 }); mk('rect', { x: -230, y: -52, width: 460, height: 96, rx: 22, fill: '#d4edda', stroke: '#28a745', 'stroke-width': 4 }, g); T(g, str, { x: 0, y: 14, size: 42, weight: 800, anchor: 'middle', fill: '#155724' }); tw(g, { o: 1, s: 1 }, t, .4, back); };
+    chip('it stays the same', 540, m('w2', .24));
+    chip('or it goes up 1', 1060, m('w2', 1.92));
+  }, { minDur: 8.0 }],
+
+  ['wrap', 'Remember', rememberBeat([['Underline, then circle.', 'w1'], ['0 to 4: it stays the same.', 'w2'], ['5 to 9: it goes up 1.', 'w3'], ['Then zeros.', 'w4']])],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>
