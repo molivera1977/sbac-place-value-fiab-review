@@ -20,7 +20,8 @@
    order). Multiple choice keeps its choices in the data's order (fixedOrder: the real test lists them in number
    order). Kinds: multiple choice (no type) · type:'entry' (a number; digit:true = one digit, several right digits;
    symbol:true = <, = or >, three big buttons like the real test's keypad, or typed) · type:'grid' (a table, cols
-   True/False or Yes/No, one point only when every row is right; a miss is saved per wrong row: "A06.2").
+   True/False or Yes/No, one point PER ROW since 12/10 (21 a part; the real test's way is on the dashboard only); a miss
+   is saved per wrong row: "A06.2").
    A stem's **word** is bold on the screen and read as a plain word.
    Game keys pvw-warmup (Warm Up) / pvr-review (Practice) / pva-test (Test A) / pvb-test (Test B),
    storage prefix pv2_, session ids PV-…
@@ -82,7 +83,13 @@ const autoHint = form => isWarmUp(form);
 /* Only questions count toward the score. A Warm Up 'watch' (worked example, with its lesson video) and 'step' (one
    step of a problem) are teaching, not scored (none yet: the lesson videos come later). */
 const isScored = q => !!q && !q.kind;
-const scoredCount = bank => (bank || []).filter(isScored).length;
+// 12/10 (Marcos: "i want each row counted but include what the real test score would be"; his 11/22 rule: "each table
+// row is its own point … I want to see where they make a mistake"): a True/False or Yes/No table is worth one point
+// per row, so a part is 21 points. The real test's way (a table = 1 point, only when every row is right; 13 a part)
+// is shown on the Teacher Dashboard only, as on Inferences (Info) (12/9: "only to me on the dashboard, not to the kids").
+const pointsOf = q => (!isScored(q) ? 0 : qType(q) === 'grid' ? q.rows.length : 1);
+const scoredCount = bank => (bank || []).reduce((t, q) => t + pointsOf(q), 0);   // POINTS, not questions
+const questionCount = bank => (bank || []).filter(isScored).length;               // "13 questions" (not 21 points)
 // Word help (a button per math word, data/words.js) is a support: the Warm Up and the Review have it; the tests do not.
 const wordHelp = form => form === 'W' || form === 'R';
 // "Try one like it" (Base Ten's Practice): none here — the Review asks no extra question after a miss
@@ -795,27 +802,28 @@ function setFormButton(form, label, sub, waiting, done) {
    so they stay right when data/ is made again: <span data-count="W"></span> · <span data-need="P"></span> */
 function fillCounts() {
   document.querySelectorAll('[data-count]').forEach(el => { el.textContent = String(scoredCount(window['FORM_' + el.dataset.count])); });
+  document.querySelectorAll('[data-qcount]').forEach(el => { el.textContent = String(questionCount(window['FORM_' + el.dataset.qcount])); });
   document.querySelectorAll('[data-need]').forEach(el => { el.textContent = String(needFor(el.dataset.need)); });
 }
 
 function applyFormLocks(name) {
   // Warm Up: no limit. After a try the button shows the best score and what opens the Review.
-  const bestW = bestScore(name, 'W'), nW = scoredCount(window.FORM_W);
+  const bestW = bestScore(name, 'W'), nW = questionCount(window.FORM_W);
   setFormButton('W', '🔥 Warm Up',
     !bestW ? `${nW} questions · 💡 reminders read to you`
     : passed(name, 'W') ? `✅ Best: ${bestW.score} of ${bestW.total} · do it again any time`
     : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Practice`,
     warmUpWait(name));
   // Review: waits for 70% on the Warm Up; no limit. After a try the button shows the best score and what opens Test A.
-  const bestR = bestScore(name, 'R'), nR = scoredCount(window.FORM_R);
+  const bestR = bestScore(name, 'R'), nR = questionCount(window.FORM_R);
   setFormButton('R', '🌱 Practice',
     !bestR ? `${nR} questions · the answer after each one`
-    : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · review again any time`
+    : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · practice again any time`
     : `🔁 Best: ${bestR.score} of ${bestR.total} · get ${needFor('R')} to open Test A`,
     reviewWait(name));
   // The tests: one try each; a finished one shows its best score and waits for the Teacher PIN (then reads "Retake")
   ['A', 'B'].forEach(form => {
-    const n = scoredCount(window['FORM_' + form]);
+    const n = questionCount(window['FORM_' + form]);
     const done = testDone(name, form);
     const best = bestScore(name, form);   // the tests too (Marcos 12/2)
     const again = done && retakeFor === form;
@@ -2443,10 +2451,11 @@ const app = {
         if (m.id === q.twinOf || String(m.id).startsWith(q.twinOf + '.')) m.twin = correct ? 'right' : 'wrong';
       });
     } else if (correct) {
-      this.score++;
+      this.score += pointsOf(q);   // a table: all its rows
       this.streak++;
       this.lastMissed = false;
     } else {
+      if (type === 'grid') this.score += q.rows.length - r.wrongRows.length;   // each row it got right still counts (12/10)
       this.streak = 0;
       this.lastMissed = true;
       this.missedQuestions.push(...this._missEntries(q, type, r));
@@ -2625,7 +2634,7 @@ const app = {
     // ✅ / ❌ marks on the screen still show every one.
     const why = (k, text) => k === 0 && text ? ' ' + formatMathText(text) : '';
     if (type === 'grid') {
-      const some = r.wrongRows.length < q.rows.length ? ' Every row must be right.' : '';
+      const some = r.wrongRows.length < q.rows.length ? ' On the real test, every row must be right.' : '';   // 12/10: rows count here
       // a True/False row "is True."; a Yes/No row's answer is named ("For “4800”, the answer is No.")
       const yesNo = gridCols(q)[0] !== 'True';
       const notes = r.wrongRows.map((i, k) => {
