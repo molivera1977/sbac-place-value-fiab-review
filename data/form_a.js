@@ -40,8 +40,8 @@ window.FORM_A = [
   ],
   "slips": {
    "41700": {
-    "tag": "Rounded down",
-    "say": "41,700 is not it. The circled digit is 6. That is 5 to 9, so round up. 41,762 rounds to 41,800."
+    "tag": "Kept it the same (it goes up 1)",
+    "say": "41,700 is not it. The circled number is 6. That is 5 to 9. So the underlined number goes up 1. 41,762 rounds to 41,800."
    },
    "41760": {
     "tag": "Rounded to the wrong place",
@@ -52,7 +52,7 @@ window.FORM_A = [
     "say": "42,000 is rounded to the nearest thousand. This asks for the nearest hundred: 41,800."
    }
   },
-  "explanation": "Underline the hundreds digit: 7. Circle the digit to its right: 6. 6 is 5 to 9, so round up: the 7 becomes 8. The digits after it become zeros. 41,762 rounds to 41,800.",
+  "explanation": "Underline the hundreds digit: 7. Circle the digit to its right: 6. 6 is 5 to 9. So the underlined number goes up 1. The 7 becomes 8. The digits after it become zeros. 41,762 rounds to 41,800.",
   "explain": {
    "work": [
     "41,700 … 41,762 … 41,800",
@@ -173,20 +173,20 @@ window.FORM_A = [
    {
     "text": "56,731",
     "answer": "Yes",
-    "why": "In 56,731, circle the hundreds digit: 7. That is 5 to 9, so round up to 57,000. Yes, it rounds to 57,000."
+    "why": "In 56,731, underline the thousands digit and circle the hundreds digit: 7. That is 5 to 9. So the underlined number goes up 1. 56,731 rounds to 57,000. Yes, it rounds to 57,000."
    },
    {
     "text": "57,268",
     "answer": "Yes",
-    "why": "In 57,268, circle the hundreds digit: 2. That is 0 to 4, so round down to 57,000. Yes, it rounds to 57,000."
+    "why": "In 57,268, underline the thousands digit and circle the hundreds digit: 2. That is 0 to 4. So the underlined number stays the same. 57,268 rounds to 57,000. Yes, it rounds to 57,000."
    },
    {
     "text": "57,512",
     "answer": "No",
-    "why": "In 57,512, circle the hundreds digit: 5. That is 5 to 9, so round up to 58,000. No, it does not round to 57,000."
+    "why": "In 57,512, underline the thousands digit and circle the hundreds digit: 5. That is 5 to 9. So the underlined number goes up 1. 57,512 rounds to 58,000. No, it does not round to 57,000."
    }
   ],
-  "explanation": "In 56,731, circle the hundreds digit: 7. That is 5 to 9, so round up to 57,000. Yes, it rounds to 57,000. In 57,268, circle the hundreds digit: 2. That is 0 to 4, so round down to 57,000. Yes, it rounds to 57,000. In 57,512, circle the hundreds digit: 5. That is 5 to 9, so round up to 58,000. No, it does not round to 57,000."
+  "explanation": "In 56,731, underline the thousands digit and circle the hundreds digit: 7. That is 5 to 9. So the underlined number goes up 1. 56,731 rounds to 57,000. Yes, it rounds to 57,000. In 57,268, underline the thousands digit and circle the hundreds digit: 2. That is 0 to 4. So the underlined number stays the same. 57,268 rounds to 57,000. Yes, it rounds to 57,000. In 57,512, underline the thousands digit and circle the hundreds digit: 5. That is 5 to 9. So the underlined number goes up 1. 57,512 rounds to 58,000. No, it does not round to 57,000."
  },
  {
   "id": "A07",
@@ -203,15 +203,15 @@ window.FORM_A = [
     "say": "35,400 is rounded to the nearest hundred. This asks for the nearest thousand: 35,000."
    },
    "36000": {
-    "tag": "Rounded up",
-    "say": "36,000 is not it. The circled digit is 4. That is 0 to 4, so round down: the 5 stays the same. 35,418 rounds to 35,000."
+    "tag": "Made it go up 1 (it stays the same)",
+    "say": "36,000 is not it. The circled number is 4. That is 0 to 4. So the underlined number stays the same: 5. 35,418 rounds to 35,000."
    },
    "40000": {
     "tag": "Rounded to the wrong place",
     "say": "40,000 is rounded to the nearest ten thousand. This asks for the nearest thousand: 35,000."
    }
   },
-  "explanation": "Underline the thousands digit: 5. Circle the digit to its right: 4. 4 is 0 to 4, so round down: the 5 stays the same. The digits after it become zeros. 35,418 rounds to 35,000.",
+  "explanation": "Underline the thousands digit: 5. Circle the digit to its right: 4. 4 is 0 to 4. So the underlined number stays the same: 5. The digits after it become zeros. 35,418 rounds to 35,000.",
   "explain": {
    "work": [
     "35,000 … 35,418 … 36,000",
@@ -260,20 +260,20 @@ window.FORM_A = [
    {
     "text": "74,306",
     "answer": "Yes",
-    "why": "In 74,306, circle the hundreds digit: 3. That is 0 to 4, so round down to 74,000. Yes, it rounds to 74,000."
+    "why": "In 74,306, underline the thousands digit and circle the hundreds digit: 3. That is 0 to 4. So the underlined number stays the same. 74,306 rounds to 74,000. Yes, it rounds to 74,000."
    },
    {
     "text": "74,850",
     "answer": "No",
-    "why": "In 74,850, circle the hundreds digit: 8. That is 5 to 9, so round up to 75,000. No, it does not round to 74,000."
+    "why": "In 74,850, underline the thousands digit and circle the hundreds digit: 8. That is 5 to 9. So the underlined number goes up 1. 74,850 rounds to 75,000. No, it does not round to 74,000."
    },
    {
     "text": "73,547",
     "answer": "Yes",
-    "why": "In 73,547, circle the hundreds digit: 5. That is 5 to 9, so round up to 74,000. Yes, it rounds to 74,000."
+    "why": "In 73,547, underline the thousands digit and circle the hundreds digit: 5. That is 5 to 9. So the underlined number goes up 1. 73,547 rounds to 74,000. Yes, it rounds to 74,000."
    }
   ],
-  "explanation": "In 74,306, circle the hundreds digit: 3. That is 0 to 4, so round down to 74,000. Yes, it rounds to 74,000. In 74,850, circle the hundreds digit: 8. That is 5 to 9, so round up to 75,000. No, it does not round to 74,000. In 73,547, circle the hundreds digit: 5. That is 5 to 9, so round up to 74,000. Yes, it rounds to 74,000."
+  "explanation": "In 74,306, underline the thousands digit and circle the hundreds digit: 3. That is 0 to 4. So the underlined number stays the same. 74,306 rounds to 74,000. Yes, it rounds to 74,000. In 74,850, underline the thousands digit and circle the hundreds digit: 8. That is 5 to 9. So the underlined number goes up 1. 74,850 rounds to 75,000. No, it does not round to 74,000. In 73,547, underline the thousands digit and circle the hundreds digit: 5. That is 5 to 9. So the underlined number goes up 1. 73,547 rounds to 74,000. Yes, it rounds to 74,000."
  },
  {
   "id": "A10",
@@ -340,15 +340,15 @@ window.FORM_A = [
     "say": "200,000 is rounded to the nearest hundred thousand. This asks for the nearest ten thousand: 250,000."
    },
    "240000": {
-    "tag": "Rounded down",
-    "say": "240,000 is not it. The circled digit is 6. That is 5 to 9, so round up. 246,903 rounds to 250,000."
+    "tag": "Kept it the same (it goes up 1)",
+    "say": "240,000 is not it. The circled number is 6. That is 5 to 9. So the underlined number goes up 1. 246,903 rounds to 250,000."
    },
    "247000": {
     "tag": "Rounded to the wrong place",
     "say": "247,000 is rounded to the nearest thousand. This asks for the nearest ten thousand: 250,000."
    }
   },
-  "explanation": "Underline the ten thousands digit: 4. Circle the digit to its right: 6. 6 is 5 to 9, so round up: the 4 becomes 5. The digits after it become zeros. 246,903 rounds to 250,000.",
+  "explanation": "Underline the ten thousands digit: 4. Circle the digit to its right: 6. 6 is 5 to 9. So the underlined number goes up 1. The 4 becomes 5. The digits after it become zeros. 246,903 rounds to 250,000.",
   "explain": {
    "work": [
     "240,000 … 246,903 … 250,000",

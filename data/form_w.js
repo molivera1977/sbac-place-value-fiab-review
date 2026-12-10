@@ -42,22 +42,22 @@ window.FORM_W_V = [
    ],
    "slips": {
     "400": {
-     "tag": "Rounded down",
-     "say": "400 is not it. The circled digit is 7. That is 5 to 9, so round up. 471 rounds to 500."
+     "tag": "Kept it the same (it goes up 1)",
+     "say": "400 is not it. The circled number is 7. That is 5 to 9. So the underlined number goes up 1. 471 rounds to 500."
     },
     "470": {
      "tag": "Rounded to the wrong place",
      "say": "470 is rounded to the nearest ten. This asks for the nearest hundred: 500."
     }
    },
-   "explanation": "Underline the hundreds digit: 4. Circle the digit to its right: 7. 7 is 5 to 9, so round up: the 4 becomes 5. The digits after it become zeros. 471 rounds to 500.",
+   "explanation": "Underline the hundreds digit: 4. Circle the digit to its right: 7. 7 is 5 to 9. So the underlined number goes up 1. The 4 becomes 5. The digits after it become zeros. 471 rounds to 500.",
    "explain": {
     "work": [
      "400 … 471 … 500",
      "471 → 500"
     ]
    },
-   "hint": "Underline the digit in the place you round to. Circle the digit to its right. 0, 1, 2, 3 or 4: round down. 5, 6, 7, 8 or 9: round up."
+   "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
    "id": "W03",
@@ -154,21 +154,21 @@ window.FORM_W_V = [
     {
      "text": "3900",
      "answer": "Yes",
-     "why": "In 3900, circle the hundreds digit: 9. That is 5 to 9, so round up to 4000. Yes, it rounds to 4000."
+     "why": "In 3900, underline the thousands digit and circle the hundreds digit: 9. That is 5 to 9. So the underlined number goes up 1. 3900 rounds to 4000. Yes, it rounds to 4000."
     },
     {
      "text": "4800",
      "answer": "No",
-     "why": "In 4800, circle the hundreds digit: 8. That is 5 to 9, so round up to 5000. No, it does not round to 4000."
+     "why": "In 4800, underline the thousands digit and circle the hundreds digit: 8. That is 5 to 9. So the underlined number goes up 1. 4800 rounds to 5000. No, it does not round to 4000."
     },
     {
      "text": "4100",
      "answer": "Yes",
-     "why": "In 4100, circle the hundreds digit: 1. That is 0 to 4, so round down to 4000. Yes, it rounds to 4000."
+     "why": "In 4100, underline the thousands digit and circle the hundreds digit: 1. That is 0 to 4. So the underlined number stays the same. 4100 rounds to 4000. Yes, it rounds to 4000."
     }
    ],
-   "explanation": "In 3900, circle the hundreds digit: 9. That is 5 to 9, so round up to 4000. Yes, it rounds to 4000. In 4800, circle the hundreds digit: 8. That is 5 to 9, so round up to 5000. No, it does not round to 4000. In 4100, circle the hundreds digit: 1. That is 0 to 4, so round down to 4000. Yes, it rounds to 4000.",
-   "hint": "Round each number. Underline the thousands digit. Circle the digit to its right. Then check if it matches."
+   "explanation": "In 3900, underline the thousands digit and circle the hundreds digit: 9. That is 5 to 9. So the underlined number goes up 1. 3900 rounds to 4000. Yes, it rounds to 4000. In 4800, underline the thousands digit and circle the hundreds digit: 8. That is 5 to 9. So the underlined number goes up 1. 4800 rounds to 5000. No, it does not round to 4000. In 4100, underline the thousands digit and circle the hundreds digit: 1. That is 0 to 4. So the underlined number stays the same. 4100 rounds to 4000. Yes, it rounds to 4000.",
+   "hint": "Round each number to the nearest thousand. Underline the thousands digit. Circle the digit to its right. Is it 0 to 4? The underlined number stays the same. Is it 5 to 9? The underlined number goes up 1. Then check if it matches."
   },
   {
    "id": "W07",
@@ -185,18 +185,18 @@ window.FORM_W_V = [
      "say": "2100 is rounded to the nearest hundred. This asks for the nearest thousand: 2000."
     },
     "3000": {
-     "tag": "Rounded up",
-     "say": "3000 is not it. The circled digit is 1. That is 0 to 4, so round down: the 2 stays the same. 2104 rounds to 2000."
+     "tag": "Made it go up 1 (it stays the same)",
+     "say": "3000 is not it. The circled number is 1. That is 0 to 4. So the underlined number stays the same: 2. 2104 rounds to 2000."
     }
    },
-   "explanation": "Underline the thousands digit: 2. Circle the digit to its right: 1. 1 is 0 to 4, so round down: the 2 stays the same. The digits after it become zeros. 2104 rounds to 2000.",
+   "explanation": "Underline the thousands digit: 2. Circle the digit to its right: 1. 1 is 0 to 4. So the underlined number stays the same: 2. The digits after it become zeros. 2104 rounds to 2000.",
    "explain": {
     "work": [
      "2000 … 2104 … 3000",
      "2104 → 2000"
     ]
    },
-   "hint": "Underline the digit in the place you round to. Circle the digit to its right. 0, 1, 2, 3 or 4: round down. 5, 6, 7, 8 or 9: round up."
+   "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
    "id": "W08",
@@ -240,21 +240,21 @@ window.FORM_W_V = [
     {
      "text": "6200",
      "answer": "Yes",
-     "why": "In 6200, circle the hundreds digit: 2. That is 0 to 4, so round down to 6000. Yes, it rounds to 6000."
+     "why": "In 6200, underline the thousands digit and circle the hundreds digit: 2. That is 0 to 4. So the underlined number stays the same. 6200 rounds to 6000. Yes, it rounds to 6000."
     },
     {
      "text": "5700",
      "answer": "Yes",
-     "why": "In 5700, circle the hundreds digit: 7. That is 5 to 9, so round up to 6000. Yes, it rounds to 6000."
+     "why": "In 5700, underline the thousands digit and circle the hundreds digit: 7. That is 5 to 9. So the underlined number goes up 1. 5700 rounds to 6000. Yes, it rounds to 6000."
     },
     {
      "text": "6600",
      "answer": "No",
-     "why": "In 6600, circle the hundreds digit: 6. That is 5 to 9, so round up to 7000. No, it does not round to 6000."
+     "why": "In 6600, underline the thousands digit and circle the hundreds digit: 6. That is 5 to 9. So the underlined number goes up 1. 6600 rounds to 7000. No, it does not round to 6000."
     }
    ],
-   "explanation": "In 6200, circle the hundreds digit: 2. That is 0 to 4, so round down to 6000. Yes, it rounds to 6000. In 5700, circle the hundreds digit: 7. That is 5 to 9, so round up to 6000. Yes, it rounds to 6000. In 6600, circle the hundreds digit: 6. That is 5 to 9, so round up to 7000. No, it does not round to 6000.",
-   "hint": "Round each number. Underline the thousands digit. Circle the digit to its right. Then check if it matches."
+   "explanation": "In 6200, underline the thousands digit and circle the hundreds digit: 2. That is 0 to 4. So the underlined number stays the same. 6200 rounds to 6000. Yes, it rounds to 6000. In 5700, underline the thousands digit and circle the hundreds digit: 7. That is 5 to 9. So the underlined number goes up 1. 5700 rounds to 6000. Yes, it rounds to 6000. In 6600, underline the thousands digit and circle the hundreds digit: 6. That is 5 to 9. So the underlined number goes up 1. 6600 rounds to 7000. No, it does not round to 6000.",
+   "hint": "Round each number to the nearest thousand. Underline the thousands digit. Circle the digit to its right. Is it 0 to 4? The underlined number stays the same. Is it 5 to 9? The underlined number goes up 1. Then check if it matches."
   },
   {
    "id": "W10",
@@ -319,22 +319,22 @@ window.FORM_W_V = [
    ],
    "slips": {
     "10000": {
-     "tag": "Rounded down",
-     "say": "10,000 is not it. The circled digit is 8. That is 5 to 9, so round up. 18,300 rounds to 20,000."
+     "tag": "Kept it the same (it goes up 1)",
+     "say": "10,000 is not it. The circled number is 8. That is 5 to 9. So the underlined number goes up 1. 18,300 rounds to 20,000."
     },
     "18000": {
      "tag": "Rounded to the wrong place",
      "say": "18,000 is rounded to the nearest thousand. This asks for the nearest ten thousand: 20,000."
     }
    },
-   "explanation": "Underline the ten thousands digit: 1. Circle the digit to its right: 8. 8 is 5 to 9, so round up: the 1 becomes 2. The digits after it become zeros. 18,300 rounds to 20,000.",
+   "explanation": "Underline the ten thousands digit: 1. Circle the digit to its right: 8. 8 is 5 to 9. So the underlined number goes up 1. The 1 becomes 2. The digits after it become zeros. 18,300 rounds to 20,000.",
    "explain": {
     "work": [
      "10,000 … 18,300 … 20,000",
      "18,300 → 20,000"
     ]
    },
-   "hint": "Underline the digit in the place you round to. Circle the digit to its right. 0, 1, 2, 3 or 4: round down. 5, 6, 7, 8 or 9: round up."
+   "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
    "id": "W13",
@@ -407,22 +407,22 @@ window.FORM_W_V = [
    ],
    "slips": {
     "300": {
-     "tag": "Rounded down",
-     "say": "300 is not it. The circled digit is 8. That is 5 to 9, so round up. 382 rounds to 400."
+     "tag": "Kept it the same (it goes up 1)",
+     "say": "300 is not it. The circled number is 8. That is 5 to 9. So the underlined number goes up 1. 382 rounds to 400."
     },
     "380": {
      "tag": "Rounded to the wrong place",
      "say": "380 is rounded to the nearest ten. This asks for the nearest hundred: 400."
     }
    },
-   "explanation": "Underline the hundreds digit: 3. Circle the digit to its right: 8. 8 is 5 to 9, so round up: the 3 becomes 4. The digits after it become zeros. 382 rounds to 400.",
+   "explanation": "Underline the hundreds digit: 3. Circle the digit to its right: 8. 8 is 5 to 9. So the underlined number goes up 1. The 3 becomes 4. The digits after it become zeros. 382 rounds to 400.",
    "explain": {
     "work": [
      "300 … 382 … 400",
      "382 → 400"
     ]
    },
-   "hint": "Underline the digit in the place you round to. Circle the digit to its right. 0, 1, 2, 3 or 4: round down. 5, 6, 7, 8 or 9: round up."
+   "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
    "id": "W03",
@@ -525,21 +525,21 @@ window.FORM_W_V = [
     {
      "text": "8700",
      "answer": "No",
-     "why": "In 8700, circle the hundreds digit: 7. That is 5 to 9, so round up to 9000. No, it does not round to 8000."
+     "why": "In 8700, underline the thousands digit and circle the hundreds digit: 7. That is 5 to 9. So the underlined number goes up 1. 8700 rounds to 9000. No, it does not round to 8000."
     },
     {
      "text": "7600",
      "answer": "Yes",
-     "why": "In 7600, circle the hundreds digit: 6. That is 5 to 9, so round up to 8000. Yes, it rounds to 8000."
+     "why": "In 7600, underline the thousands digit and circle the hundreds digit: 6. That is 5 to 9. So the underlined number goes up 1. 7600 rounds to 8000. Yes, it rounds to 8000."
     },
     {
      "text": "8300",
      "answer": "Yes",
-     "why": "In 8300, circle the hundreds digit: 3. That is 0 to 4, so round down to 8000. Yes, it rounds to 8000."
+     "why": "In 8300, underline the thousands digit and circle the hundreds digit: 3. That is 0 to 4. So the underlined number stays the same. 8300 rounds to 8000. Yes, it rounds to 8000."
     }
    ],
-   "explanation": "In 8700, circle the hundreds digit: 7. That is 5 to 9, so round up to 9000. No, it does not round to 8000. In 7600, circle the hundreds digit: 6. That is 5 to 9, so round up to 8000. Yes, it rounds to 8000. In 8300, circle the hundreds digit: 3. That is 0 to 4, so round down to 8000. Yes, it rounds to 8000.",
-   "hint": "Round each number. Underline the thousands digit. Circle the digit to its right. Then check if it matches."
+   "explanation": "In 8700, underline the thousands digit and circle the hundreds digit: 7. That is 5 to 9. So the underlined number goes up 1. 8700 rounds to 9000. No, it does not round to 8000. In 7600, underline the thousands digit and circle the hundreds digit: 6. That is 5 to 9. So the underlined number goes up 1. 7600 rounds to 8000. Yes, it rounds to 8000. In 8300, underline the thousands digit and circle the hundreds digit: 3. That is 0 to 4. So the underlined number stays the same. 8300 rounds to 8000. Yes, it rounds to 8000.",
+   "hint": "Round each number to the nearest thousand. Underline the thousands digit. Circle the digit to its right. Is it 0 to 4? The underlined number stays the same. Is it 5 to 9? The underlined number goes up 1. Then check if it matches."
   },
   {
    "id": "W07",
@@ -556,22 +556,22 @@ window.FORM_W_V = [
      "say": "5300 is rounded to the nearest hundred. This asks for the nearest thousand: 5000."
     },
     "6000": {
-     "tag": "Rounded up",
-     "say": "6000 is not it. The circled digit is 3. That is 0 to 4, so round down: the 5 stays the same. 5329 rounds to 5000."
+     "tag": "Made it go up 1 (it stays the same)",
+     "say": "6000 is not it. The circled number is 3. That is 0 to 4. So the underlined number stays the same: 5. 5329 rounds to 5000."
     },
     "10000": {
      "tag": "Rounded to the wrong place",
      "say": "10,000 is rounded to the nearest ten thousand. This asks for the nearest thousand: 5000."
     }
    },
-   "explanation": "Underline the thousands digit: 5. Circle the digit to its right: 3. 3 is 0 to 4, so round down: the 5 stays the same. The digits after it become zeros. 5329 rounds to 5000.",
+   "explanation": "Underline the thousands digit: 5. Circle the digit to its right: 3. 3 is 0 to 4. So the underlined number stays the same: 5. The digits after it become zeros. 5329 rounds to 5000.",
    "explain": {
     "work": [
      "5000 … 5329 … 6000",
      "5329 → 5000"
     ]
    },
-   "hint": "Underline the digit in the place you round to. Circle the digit to its right. 0, 1, 2, 3 or 4: round down. 5, 6, 7, 8 or 9: round up."
+   "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
    "id": "W08",
@@ -615,21 +615,21 @@ window.FORM_W_V = [
     {
      "text": "2300",
      "answer": "Yes",
-     "why": "In 2300, circle the hundreds digit: 3. That is 0 to 4, so round down to 2000. Yes, it rounds to 2000."
+     "why": "In 2300, underline the thousands digit and circle the hundreds digit: 3. That is 0 to 4. So the underlined number stays the same. 2300 rounds to 2000. Yes, it rounds to 2000."
     },
     {
      "text": "2800",
      "answer": "No",
-     "why": "In 2800, circle the hundreds digit: 8. That is 5 to 9, so round up to 3000. No, it does not round to 2000."
+     "why": "In 2800, underline the thousands digit and circle the hundreds digit: 8. That is 5 to 9. So the underlined number goes up 1. 2800 rounds to 3000. No, it does not round to 2000."
     },
     {
      "text": "1600",
      "answer": "Yes",
-     "why": "In 1600, circle the hundreds digit: 6. That is 5 to 9, so round up to 2000. Yes, it rounds to 2000."
+     "why": "In 1600, underline the thousands digit and circle the hundreds digit: 6. That is 5 to 9. So the underlined number goes up 1. 1600 rounds to 2000. Yes, it rounds to 2000."
     }
    ],
-   "explanation": "In 2300, circle the hundreds digit: 3. That is 0 to 4, so round down to 2000. Yes, it rounds to 2000. In 2800, circle the hundreds digit: 8. That is 5 to 9, so round up to 3000. No, it does not round to 2000. In 1600, circle the hundreds digit: 6. That is 5 to 9, so round up to 2000. Yes, it rounds to 2000.",
-   "hint": "Round each number. Underline the thousands digit. Circle the digit to its right. Then check if it matches."
+   "explanation": "In 2300, underline the thousands digit and circle the hundreds digit: 3. That is 0 to 4. So the underlined number stays the same. 2300 rounds to 2000. Yes, it rounds to 2000. In 2800, underline the thousands digit and circle the hundreds digit: 8. That is 5 to 9. So the underlined number goes up 1. 2800 rounds to 3000. No, it does not round to 2000. In 1600, underline the thousands digit and circle the hundreds digit: 6. That is 5 to 9. So the underlined number goes up 1. 1600 rounds to 2000. Yes, it rounds to 2000.",
+   "hint": "Round each number to the nearest thousand. Underline the thousands digit. Circle the digit to its right. Is it 0 to 4? The underlined number stays the same. Is it 5 to 9? The underlined number goes up 1. Then check if it matches."
   },
   {
    "id": "W10",
@@ -694,22 +694,22 @@ window.FORM_W_V = [
    ],
    "slips": {
     "30000": {
-     "tag": "Rounded down",
-     "say": "30,000 is not it. The circled digit is 6. That is 5 to 9, so round up. 36,200 rounds to 40,000."
+     "tag": "Kept it the same (it goes up 1)",
+     "say": "30,000 is not it. The circled number is 6. That is 5 to 9. So the underlined number goes up 1. 36,200 rounds to 40,000."
     },
     "36000": {
      "tag": "Rounded to the wrong place",
      "say": "36,000 is rounded to the nearest thousand. This asks for the nearest ten thousand: 40,000."
     }
    },
-   "explanation": "Underline the ten thousands digit: 3. Circle the digit to its right: 6. 6 is 5 to 9, so round up: the 3 becomes 4. The digits after it become zeros. 36,200 rounds to 40,000.",
+   "explanation": "Underline the ten thousands digit: 3. Circle the digit to its right: 6. 6 is 5 to 9. So the underlined number goes up 1. The 3 becomes 4. The digits after it become zeros. 36,200 rounds to 40,000.",
    "explain": {
     "work": [
      "30,000 … 36,200 … 40,000",
      "36,200 → 40,000"
     ]
    },
-   "hint": "Underline the digit in the place you round to. Circle the digit to its right. 0, 1, 2, 3 or 4: round down. 5, 6, 7, 8 or 9: round up."
+   "hint": "Underline the digit in the place you round to. Circle the digit to its right. Is the circled number 0, 1, 2, 3 or 4? Then the underlined number stays the same. Is it 5, 6, 7, 8 or 9? Then the underlined number goes up 1. The digits after it become zeros."
   },
   {
    "id": "W13",

@@ -76,10 +76,12 @@ const TEST_FEEDBACK = 'why';
 const showsWhy = form => teaches(form) || (isTest(form) && TEST_FEEDBACK === 'why');
 // EVERY part keeps the real FIAB's order (spots 1–13) — the tests too: nothing is shuffled
 const keepsOrder = form => FORMS.includes(form);
-// The 💡 reminder is a Warm Up support only: there it is open and reads itself aloud when the question appears. The
-// Review and the tests show none (not even a "Need a hint?" button), whatever a question carries.
-const reminders = form => isWarmUp(form);
+// The 💡 help: in the Warm Up a "Reminder" that is open and reads itself aloud when the question appears; in the Practice
+// (12/10, Marcos: "hints for practice") a "Hint" behind 💡 Need a hint? — his 10/7 rule, "The hints should not play
+// automatically. They should be there if needed." — read only when its own 🔊 is tapped. The tests show none.
+const reminders = form => isWarmUp(form) || isReview(form);
 const autoHint = form => isWarmUp(form);
+const hintWord = () => (typeof app !== 'undefined' && isReview(app.currentForm) ? 'Hint' : 'Reminder');
 /* Only questions count toward the score. A Warm Up 'watch' (worked example, with its lesson video) and 'step' (one
    step of a problem) are teaching, not scored (none yet: the lesson videos come later). */
 const isScored = q => !!q && !q.kind;
@@ -475,17 +477,17 @@ function stopActiveSpeech() {
    same toggle as every other speaker (tap to play, tap to stop, tap again
    to restart); every word (including "Hint:") is a span for the highlight.
    The question's 🔊 reads the question only. */
-const REMINDER = 'Reminder: ';   // the box's first word, read with it
+// the box's first word, read with it: 'Reminder: ' in the Warm Up, 'Hint: ' in the Practice (hintWord())
 function hintBoxHTML(hint, shown) {
   if (!shown) {
     return `<div class="hint-wrap"><button type="button" class="hint-reveal-btn" ` +
-      `aria-label="Show the reminder" onclick="event.stopPropagation(); app.showHint()">` +
-      `💡 Need a reminder?</button></div>`;
+      `aria-label="Show the ${hintWord().toLowerCase()}" onclick="event.stopPropagation(); app.showHint()">` +
+      `💡 Need a ${hintWord().toLowerCase()}?</button></div>`;
   }
-  const words = (REMINDER + hint).split(/\s+/)
+  const words = (hintWord() + ': ' + hint).split(/\s+/)
     .map(w => `<span class="wrd">${formatMathText(w)}</span>`).join(' ');
   return `<div class="hint-box"><button type="button" class="speak-btn hint-speak-btn" ` +
-    `title="Read the reminder aloud" aria-label="Read the reminder aloud" ` +
+    `title="Read the ${hintWord().toLowerCase()} aloud" aria-label="Read the ${hintWord().toLowerCase()} aloud" ` +
     `onclick="event.stopPropagation(); speakHint(this)">🔊</button>` +
     `<span class="hint-text"><span aria-hidden="true">💡</span> ${words}</span>${videoBtnHTML('hint', '🎬 Show me')}</div>`;
 }
@@ -509,7 +511,7 @@ function speakHint(btn) {
   const spans = Array.from(btn.parentElement.querySelectorAll('.wrd'));
   activeSpeakBtn = btn;
   btn.textContent = '⏹';
-  const u = new SpeechSynthesisUtterance(sayWords(spans, REMINDER + q.hint, (REMINDER + q.hint).split(/\s+/)));
+  const u = new SpeechSynthesisUtterance(sayWords(spans, hintWord() + ': ' + q.hint, (hintWord() + ': ' + q.hint).split(/\s+/)));
   english(u); u.rate = READ_RATE;
   u.onboundary = e => {
     if (e.name !== 'word') return;
