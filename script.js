@@ -6,9 +6,12 @@
    everything a student reads.
    THE PARTS (the rebuild, 11/19):
      Step 1  WARM UP   form W  2 takes (try 1 → take 1, try 2 → take 2, then they alternate); the 💡 reminder is open and
-                               reads itself; the answer and why after each question; unlimited; 70% opens the Review
-     Step 2  REVIEW    form R  2 takes, the same way; NO reminders; the answer and why after each question; NO "try one
+                               reads itself; the answer and why after each question; unlimited; 70% opens the Practice
+     Step 2  PRACTICE  form R  2 takes, the same way; NO reminders; the answer and why after each question; NO "try one
                                like it"; unlimited; 70% opens Test A
+             12/10 (Marcos: "warm up, practice, test a, test b"): step 2 is called Practice on every screen and on the
+             sheet, like Base Ten's. LABELS ONLY (his 10/10 rename rule): the form letter R, the game key pvr-review,
+             REVIEW_OPEN and the pv2_ storage keys are unchanged. "Review Mode" is the teacher's view, not this step.
      Step 3  TEST A    form A  one try, right/wrong only (no answer shown, no mistake named), then locked
      Step 4  TEST B    form B  the same, opens once Test A is finished (any score)
      A retake of a test needs the Teacher PIN: the SAME form again with a NEW session id; the sheet's form column says
@@ -19,7 +22,7 @@
    symbol:true = <, = or >, three big buttons like the real test's keypad, or typed) · type:'grid' (a table, cols
    True/False or Yes/No, one point only when every row is right; a miss is saved per wrong row: "A06.2").
    A stem's **word** is bold on the screen and read as a plain word.
-   Game keys pvw-warmup (Warm Up) / pvr-review (Review) / pva-test (Test A) / pvb-test (Test B),
+   Game keys pvw-warmup (Warm Up) / pvr-review (Practice) / pva-test (Test A) / pvb-test (Test B),
    storage prefix pv2_, session ids PV-…
    PIN: 9377 (Teacher override)
 ═══════════════════════════════════════════════════════ */
@@ -29,7 +32,7 @@
 // Teacher Access still works. Set true to open.
 const SHARE_MODE    = !!window.SHARE_MODE;   // set by share.js — a visitor's link, never a student's
 const WARM_UP_OPEN  = true;    // Step 1 · Warm Up — the reminders read themselves aloud
-const REVIEW_OPEN   = true;    // Step 2 · Review — no reminders
+const REVIEW_OPEN   = true;    // Step 2 · Practice (form R; called Review until 12/10) — no reminders
 const TEST_A_OPEN   = true;    // Step 3 · Test A — one try (a retake needs the Teacher PIN)
 const TEST_B_OPEN   = true;    // Step 4 · Test B — one try (a retake needs the Teacher PIN)
 // THE GATES (70% = PASS_PCT; the best try counts):
@@ -58,7 +61,7 @@ let SESSION_ID = (() => {
   return id;
 })();
 
-const FORMS = ['W', 'R', 'A', 'B'];   // Warm Up · Review · Test A · Test B
+const FORMS = ['W', 'R', 'A', 'B'];   // Warm Up · Practice · Test A · Test B
 const isWarmUp = form => form === 'W';
 const isReview = form => form === 'R';
 const isTest   = form => form === 'A' || form === 'B';
@@ -84,7 +87,7 @@ const scoredCount = bank => (bank || []).filter(isScored).length;
 const wordHelp = form => form === 'W' || form === 'R';
 // "Try one like it" (Base Ten's Practice): none here — the Review asks no extra question after a miss
 const TWINS = {};
-const FORM_NAMES = { W: 'Warm Up', R: 'Review', A: 'Test A', B: 'Test B' };
+const FORM_NAMES = { W: 'Warm Up', R: 'Practice', A: 'Test A', B: 'Test B' };
 const testFlag = form => (form === 'A' ? TEST_A_OPEN : form === 'B' ? TEST_B_OPEN : false);
 function formOpen(form) {
   return SHARE_MODE || (isWarmUp(form) ? WARM_UP_OPEN : isReview(form) ? REVIEW_OPEN : testFlag(form) && atSchoolNow());
@@ -131,8 +134,8 @@ const entryNote = q => (isSymbol(q) ? 'Tap one of the three buttons.' : 'Type a 
    in number order) keeps its order; any other one (a select-all's options too) gets a new order. A table's rows are
    never moved; a typed answer has nothing to move. */
 function shuffleQ(q) {
-  if (Array.isArray(q.choices) && qType(q) === 'mc' && !q.fixedOrder) return { ...q, choices: [...q.choices].sort(() => Math.random() - 0.5) };
-  if (Array.isArray(q.options) && qType(q) === 'ms' && !q.fixedOrder) return { ...q, options: [...q.options].sort(() => Math.random() - 0.5) };
+  if (Array.isArray(q.choices) && qType(q) === 'mc' && !q.fixedOrder) return { ...q, choices: shuffledCopy(q.choices) };
+  if (Array.isArray(q.options) && qType(q) === 'ms' && !q.fixedOrder) return { ...q, options: shuffledCopy(q.options) };
   return { ...q };
 }
 /* Every control a student answers with — the read lock freezes them, Check freezes them for good */
@@ -157,14 +160,18 @@ function skillOf(id) {
   const S = window.SKILLS || {};
   return S[id] || S[String(id).replace(/\.\d+$/, '')];
 }
+// (right: answer) added 12/10 from Base Ten b386cf7 (Marcos 11/23, "Yes, add it"): a Warm Up or Practice
+// version has its own numbers, so the dashboard's 📍 Right Now can show what the right answer was.
+// This site's stems carry **bold** markers, so missText strips them too.
+const missText = v => String(v).replace(/\*\*/g, '').replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim();
 function missEntry(m) {
   const skill  = m.skill || skillOf(m.id) || 'Unsorted';
-  const picked = m.yourAnswer == null || m.yourAnswer === '' ? '' :
-    ` (picked: ${String(m.yourAnswer).replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim()})`;
-  return `[${m.id}] (${skill}) ${String(m.q).replace(/\*\*/g, '').replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim()}${picked}`;
+  const picked = m.yourAnswer == null || m.yourAnswer === '' ? '' : ` (picked: ${missText(m.yourAnswer)})`;
+  const right  = m.correct == null || m.correct === '' ? '' : ` (right: ${missText(m.correct)})`;
+  return `[${m.id}] (${skill}) ${missText(m.q)}${picked}${right}`;
 }
 
-/* What the sheet's "form" column says: Warm Up · Review · Test A · Test B, and "— Retake" on a
+/* What the sheet's "form" column says: Warm Up · Practice · Test A · Test B, and "— Retake" on a
    test taken again with the Teacher PIN */
 function formLabel(attempt) {
   return FORM_NAMES[app.currentForm] + (app.isRetake && isTest(app.currentForm) ? ' — Retake' : '');
@@ -406,6 +413,15 @@ function shuffle(arr) {
   }
 }
 
+// A shuffled copy (11/20). [].sort(() => Math.random() - 0.5) is not fair, and the spots it favors change with the
+// browser version: in Chrome 157 the first of 4 choices landed in spots 1-4 33% / 33% / 22% / 13% of the time.
+// The Fisher-Yates shuffle() above gives every spot 25%.
+function shuffledCopy(arr) {
+  const out = [...arr];
+  shuffle(out);
+  return out;
+}
+
 function getFirstName(name) {
   if (!name) return 'Student';
   if (name.includes(' - ')) return name.split(' - ').pop().trim();
@@ -598,7 +614,7 @@ function speakWordCard(btn) {
 /* ── PART BANNER (Marcos 10/8: "I want to be able to know which part the
    students are on") — a big colored label on top of every question:
    the step number and the part's name, one color per part. ── */
-const PART_BANNER = { W: ['🔥', 'Step 1 · Warm Up', 'pb-warm-up'], R: ['📘', 'Step 2 · Review', 'pb-review'], A: ['📝', 'Step 3 · Test A', 'pb-quiz'], B: ['📝', 'Step 4 · Test B', 'pb-quiz'] };
+const PART_BANNER = { W: ['🔥', 'Step 1 · Warm Up', 'pb-warm-up'], R: ['🌱', 'Step 2 · Practice', 'pb-practice-a'], A: ['📝', 'Step 3 · Test A', 'pb-quiz'], B: ['📝', 'Step 4 · Test B', 'pb-quiz'] };
 const retakeTag = form => (app.isRetake && isTest(form) ? ' — Retake' : '');
 function setPartBanner(form) {
   const el = document.getElementById('part-banner');
@@ -744,8 +760,8 @@ function reviewWait(name) {
 function testAWait(name) {
   if (ANY_ORDER || SHARE_MODE) return '';
   const a = getFormAttempts(name);
-  if (a.R === 0) return 'Finish the Review first';
-  if (!passed(name, 'R')) return `Get ${needFor('R')} of ${scoredCount(window.FORM_R)} on the Review first`;
+  if (a.R === 0) return 'Finish the Practice first';
+  if (!passed(name, 'R')) return `Get ${needFor('R')} of ${scoredCount(window.FORM_R)} on the Practice first`;
   return '';
 }
 /* Why Test B is not open for this student yet ('' = it is open): Test A finished, any score */
@@ -788,24 +804,27 @@ function applyFormLocks(name) {
   setFormButton('W', '🔥 Warm Up',
     !bestW ? `${nW} questions · 💡 reminders read to you`
     : passed(name, 'W') ? `✅ Best: ${bestW.score} of ${bestW.total} · do it again any time`
-    : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Review`,
+    : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Practice`,
     warmUpWait(name));
   // Review: waits for 70% on the Warm Up; no limit. After a try the button shows the best score and what opens Test A.
   const bestR = bestScore(name, 'R'), nR = scoredCount(window.FORM_R);
-  setFormButton('R', '📘 Review',
+  setFormButton('R', '🌱 Practice',
     !bestR ? `${nR} questions · the answer after each one`
     : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · review again any time`
     : `🔁 Best: ${bestR.score} of ${bestR.total} · get ${needFor('R')} to open Test A`,
     reviewWait(name));
-  // The tests: one try each; a finished one waits for the Teacher PIN (then reads "Retake")
+  // The tests: one try each; a finished one shows its best score and waits for the Teacher PIN (then reads "Retake")
   ['A', 'B'].forEach(form => {
     const n = scoredCount(window['FORM_' + form]);
     const done = testDone(name, form);
+    const best = bestScore(name, form);   // the tests too (Marcos 12/2)
     const again = done && retakeFor === form;
     setFormButton(form, again ? `🔁 Retake ${FORM_NAMES[form]}` : `📝 ${FORM_NAMES[form]}`,
       again ? `Unlocked by your teacher · ${n} questions · one try` : `${n} questions · one try`,
       done ? '' : waitFor(form, name),
-      done && !again ? '✅ Finished · a retake needs your teacher' : '');
+      !done || again ? ''
+      : best ? `✅ Best: ${best.score} of ${best.total} · a retake needs your teacher`
+      : '✅ Finished · a retake needs your teacher');
   });
 }
 
@@ -1251,7 +1270,7 @@ const app = {
       this.showPinModal(
         '📘 Not Yet',
         `${getFirstName(this.studentName)}: ${why.charAt(0).toLowerCase() + why.slice(1)}. ` +
-        `Teachers: enter your PIN to let this student start ${form === 'R' ? 'the Review' : form === 'W' ? 'the Warm Up' : FORM_NAMES[form]} now.`,
+        `Teachers: enter your PIN to let this student start ${form === 'R' ? 'the Practice' : form === 'W' ? 'the Warm Up' : FORM_NAMES[form]} now.`,
         () => this.startSession(form)
       );
       return;
@@ -1693,6 +1712,10 @@ const app = {
     this.version = saved.version || 0;           // the saved questions are already that version's
     this.isRetake = !!saved.retake && isTest(saved.currentForm);
     this.twin = null; this.lastMissed = false;   // a twin is a bonus question — it is not carried across a restart
+    // 12/1 (Marcos: a try listed twice, both "still going" → "fix the 10 sites"): the page forgets the try's
+    // number when a part starts, so a reopened page made a new one and the resumed try's saves landed on a NEW
+    // sheet row. Take the try's own number back (and keep it, so a reload in the middle still knows it).
+    if (saved.sessionId) { SESSION_ID = saved.sessionId; localStorage.setItem(RNDQ_SESSION_ID_KEY, SESSION_ID); }
     logEvent('resume');
     this.show('quiz-screen');
     this.startTimer();
@@ -1704,6 +1727,7 @@ const app = {
 
   saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      sessionId:       SESSION_ID,   // 12/1: the try's own number, so a resume keeps it (one row on the sheet)
       studentName:     this.studentName,
       currentForm:     this.currentForm,
       currentBank:     this.currentBank,
@@ -2694,6 +2718,7 @@ const app = {
       ? `${FORM_NAMES[this.currentForm]}${retakeTag(this.currentForm)} · Guest view — this score was not saved`
       : `${formLabel(attemptNum)}${attemptNum > 1 ? ' · Attempt ' + attemptNum : ''} · ${this.studentName}`;
     document.getElementById('final-msg').textContent = msg;
+    this._showNextStep();   // 📝 Go to Test A after a passed Practice (12/1)
 
     const pctEl = document.getElementById('final-percent');
     pctEl.innerHTML = `${this.score}/${total}<br><small style="font-size:0.5em;color:${pct>=70?'var(--correct)':'var(--danger)'};">${pct}% · ${letter}</small>`;
@@ -2996,12 +3021,42 @@ const app = {
       .good{color:green;font-weight:bold;}.ok{color:orange;font-weight:bold;}.bad{color:red;font-weight:bold;}</style>
       </head><body>
       <h2>🔢 SBAC Practice: Place Value &amp; Multidigit Whole Numbers — Score Report</h2>
-      <p>Smarter Balanced FIAB Practice · 4.NBT.1–4.NBT.3 · each row's set: Warm Up, Review, Test A or Test B</p>
+      <p>Smarter Balanced FIAB Practice · 4.NBT.1–4.NBT.3 · each row's set: Warm Up, Practice, Test A or Test B</p>
       <p>Printed: ${new Date().toLocaleString()}</p>
       <table><tr><th>Name</th><th>Set</th><th>Attempt</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr>${rows}</table>
       </body></html>`;
     const w = window.open('', '_blank');
     w.document.write(html); w.document.close(); w.print();
+  },
+
+  /* 12/1 (Marcos, a student passed the Practice, then practiced again: "why did he not get pushed to the next review"):
+     a passed Practice sends the student on. The score screen names Test A with a big button that starts it the
+     menu's own way (its school-hours check, its one try). Not after a Practice under 70% (the best try counts, as on
+     the menu), a finished Test A, Test A switched off, the teacher's Review Mode or a guest's view.
+     Outside school hours: a note, no button. */
+  _showNextStep() {
+    const btn = document.getElementById('end-next-btn'), note = document.getElementById('end-next-note');
+    const name = this.studentName;
+    const earned = this.currentForm === 'R' && !reviewMode && !SHARE_MODE && !!name &&   // 'R' here, not Base Ten's 'P'
+      TEST_A_OPEN && !testDone(name, 'A') && !waitFor('A', name);
+    const now = earned && formOpen('A');
+    // the words follow this site's own gate: 70% here = "passed"; Mrs. Wright's copy (any score) = "finished"
+    const did = PASS_PCT > 0 ? 'You passed the Practice!' : 'You finished the Practice!';
+    if (btn) {
+      btn.classList.toggle('hidden', !now);
+      const sub = btn.querySelector('.form-btn-sub');
+      if (sub) sub.textContent = `${did} Test A is open now. One try.`;
+    }
+    if (note) {
+      note.classList.toggle('hidden', !earned || now);
+      note.textContent = `🔓 ${did} Test A is next. You take it at school.`;
+    }
+  },
+
+  /* 📝 Go to Test A (the score screen) — the same way in as the menu's button */
+  goToTestA() {
+    stopConfetti();
+    this.attemptStart('A');
   },
 
   /* ── END SCREEN ACTIONS ── */

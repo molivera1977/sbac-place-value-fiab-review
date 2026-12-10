@@ -43,7 +43,7 @@
       </div>
       <ol class="wp-path" aria-label="Your four steps">
         <li class="wp-step wp-s1"><span class="wp-n">1</span><span aria-hidden="true">🔥</span> Warm Up</li>
-        <li class="wp-step wp-s4"><span class="wp-n">2</span><span aria-hidden="true">📘</span> Review</li>
+        <li class="wp-step wp-s2"><span class="wp-n">2</span><span aria-hidden="true">🌱</span> Practice</li>
         <li class="wp-step wp-s5"><span class="wp-n">3</span><span aria-hidden="true">📝</span> Test A</li>
         <li class="wp-step wp-s5"><span class="wp-n">4</span><span aria-hidden="true">📝</span> Test B</li>
       </ol>
@@ -119,14 +119,14 @@
           <div class="start-grid">
             <button class="start-btn warm-up-btn" id="btn-form-W" onclick="app.attemptStart('W')">🔥 Warm Up<span class="form-btn-sub">💡 reminders read to you</span></button>
           </div>
-          <p class="form-note">Start here. A reminder is read to you on every question. Get <strong><span data-need="W"></span> of <span data-count="W"></span></strong> right to open the Review.</p>
+          <p class="form-note">Start here. A reminder is read to you on every question. Get <strong><span data-need="W"></span> of <span data-count="W"></span></strong> right to open the Practice.</p>
         </div>
 
-        <!-- Review — the same kinds of question, no reminders; the answer and why after each one -->
+        <!-- Practice (form R) — the same kinds of question, no reminders; the answer and why after each one -->
         <div class="step-card" id="review-card">
-          <span class="step-label">Step 2 — Review</span>
+          <span class="step-label">Step 2 — Practice</span>
           <div class="start-grid">
-            <button class="start-btn review-btn" id="btn-form-R" onclick="app.attemptStart('R')">📘 Review<span class="form-btn-sub">the answer after each one</span></button>
+            <button class="start-btn practice-a-btn" id="btn-form-R" onclick="app.attemptStart('R')">🌱 Practice<span class="form-btn-sub">the answer after each one</span></button>
           </div>
           <p class="form-note">Questions like the test, with no reminders. You see the answer after each one. Get <strong><span data-need="R"></span> of <span data-count="R"></span></strong> right to open Test A.</p>
         </div>
@@ -151,9 +151,9 @@
 
         <div style="background:#f0f4ff;border:2px solid #a9c4f5;border-radius:12px;
                      padding:12px 16px;margin-bottom:12px;font-size:0.88rem;color:#2c3e50;line-height:1.6;">
-          📋 <strong>Rules:</strong> Do the Warm Up and the Review as many times as you like.
-          Get <strong><span data-need="W"></span> of <span data-count="W"></span></strong> on the Warm Up. Then the Review opens.
-          Get <strong><span data-need="R"></span> of <span data-count="R"></span></strong> on the Review. Then Test A opens.
+          📋 <strong>Rules:</strong> Do the Warm Up and the Practice as many times as you like.
+          Get <strong><span data-need="W"></span> of <span data-count="W"></span></strong> on the Warm Up. Then the Practice opens.
+          Get <strong><span data-need="R"></span> of <span data-count="R"></span></strong> on the Practice. Then Test A opens.
           Finish Test A. Then Test B opens.
           You take each <strong>test one time</strong>. After you finish, it locks.
           Only your teacher can unlock a retake.
@@ -230,13 +230,13 @@
         <button class="speak-btn" onclick="speakDir(this)">🔊</button>
         <h3 style="margin:0;">🔥 Step 1 — Warm Up</h3>
       </div>
-      <p class="dir-text">Answer <span data-count="W"></span> questions. A reminder is read to you on each one. Get <span data-need="W"></span> of <span data-count="W"></span> right to open the Review.</p>
+      <p class="dir-text">Answer <span data-count="W"></span> questions. A reminder is read to you on each one. Get <span data-need="W"></span> of <span data-count="W"></span> right to open the Practice.</p>
     </div>
 
     <div class="dir-section review-dir">
       <div class="dir-row">
         <button class="speak-btn" onclick="speakDir(this)">🔊</button>
-        <h3 style="margin:0;">📘 Step 2 — Review</h3>
+        <h3 style="margin:0;">🌱 Step 2 — Practice</h3>
       </div>
       <p class="dir-text"><span data-count="R"></span> questions like the test, with no reminders. Get <span data-need="R"></span> of <span data-count="R"></span> right to open Test A.</p>
     </div>
@@ -367,7 +367,9 @@
       <h3>📋 Questions You Missed:</h3>
       <div id="missed-items"></div>
     </div>
+    <p id="end-next-note" class="hidden" style="text-align:center;font-size:1.15rem;font-weight:bold;color:#1e8449;margin:16px 0 0;">🔓 You passed the Practice! Test A is next. You take it at school.</p>
     <div class="end-btns">
+      <button class="start-btn hidden" id="end-next-btn" style="background:#27ae60;box-shadow:0 5px 0 #1e8449;" onclick="app.goToTestA()">📝 Go to Test A<span class="form-btn-sub">You passed the Practice! Test A is open now. One try.</span></button>
       <button class="start-btn" id="end-again-btn" onclick="app.tryAgain()">📋 Back to My Menu<span class="form-btn-sub">Pick your next step. You stay signed in.</span></button>
     </div>
     <div class="signout-row" style="text-align:center;margin-top:14px;">
@@ -498,7 +500,7 @@
   <button type="button" id="teach-back" onclick="app.backToTeacher()">← Teacher screen</button>
 </div>
 
-<script src="share.js?v=pv2a"></script>
+<script src="share.js?v=pv3"></script>
 <script src="form-label.js?v=pv2a"></script>
 <!-- the recorded voice (Ava): every line the site can say, made ahead by a harvest run of the site; kokoro-voice.js plays
      them in place of the device voice. The recordings for this rebuild's lines come later: a line with no recording is
@@ -507,7 +509,7 @@
 <script src="kokoro-voice.js?v=pv2a"></script>
 <script src="next-waits.js?v=pv2a" data-hold='#next-btn, #lc-next'></script>
 <!-- the questions (written by tools/gen_pv.js, checked by tools/check_pv.js — tools/ is private and never loaded here):
-     Warm Up (2 takes), Review (2 takes), Test A, Test B, and what each question tests -->
+     Warm Up (2 takes), Practice (2 takes), Test A, Test B, and what each question tests -->
 <script src="data/form_w.js?v=pv2a"></script>
 <script src="data/form_r.js?v=pv2a"></script>
 <script src="data/form_a.js?v=pv2a"></script>
@@ -520,6 +522,6 @@
      player. After kokoro-voice.js (video.js stops a video when the site speaks), before script.js. -->
 <script src="data/videos.js?v=pv2a"></script>
 <script src="video.js?v=pv2a"></script>
-<script src="script.js?v=pv2a-why1"></script>
+<script src="script.js?v=pv3"></script>
 </body>
 </html>
