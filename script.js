@@ -1,104 +1,230 @@
 /* ═══════════════════════════════════════════════════════
-   SBAC FIAB REVIEW · Place Value & Multidigit Whole Numbers
-   script.js — engine copied from Math Module 1 Review,
-   extended with the SBAC interim item types:
-     • type:"grid"   — True/False and Yes/No row grids
-     • type:"entry"  — typed numeric answer
-     • type:"symbol" — <  >  =  comparison pad
-   (no type) = 4-choice multiple choice, unchanged
+   SBAC PRACTICE · PLACE VALUE & MULTIDIGIT WHOLE NUMBERS (FIAB) · script.js
+   Practice for the SBAC "Place Value and Multidigit Whole Numbers" Focused Interim Assessment Block (4th grade).
+   Engine = a copy of SBAC Practice: Base Ten's (sbac-base-ten-iab-review, 11/15), Mr. O's newest own-class SBAC math
+   site: steps on one start screen, a part banner on every question, one open/closed flag per part, read-aloud on
+   everything a student reads.
+   THE PARTS (the rebuild, 11/19):
+     Step 1  WARM UP   form W  2 takes (try 1 → take 1, try 2 → take 2, then they alternate); the 💡 reminder is open and
+                               reads itself; the answer and why after each question; unlimited; 70% opens the Review
+     Step 2  REVIEW    form R  2 takes, the same way; NO reminders; the answer and why after each question; NO "try one
+                               like it"; unlimited; 70% opens Test A
+     Step 3  TEST A    form A  one try, right/wrong only (no answer shown, no mistake named), then locked
+     Step 4  TEST B    form B  the same, opens once Test A is finished (any score)
+     A retake of a test needs the Teacher PIN: the SAME form again with a NEW session id; the sheet's form column says
+     "Test A — Retake" / "Test B — Retake". Tests are taken at school only (school-clock.js).
+   Every question sits at a "spot" 1–13 = the real FIAB's item order, and NO part shuffles its questions (the real
+   order). Multiple choice keeps its choices in the data's order (fixedOrder: the real test lists them in number
+   order). Kinds: multiple choice (no type) · type:'entry' (a number; digit:true = one digit, several right digits;
+   symbol:true = <, = or >, three big buttons like the real test's keypad, or typed) · type:'grid' (a table, cols
+   True/False or Yes/No, one point only when every row is right; a miss is saved per wrong row: "A06.2").
+   A stem's **word** is bold on the screen and read as a plain word.
+   Game keys pvw-warmup (Warm Up) / pvr-review (Review) / pva-test (Test A) / pvb-test (Test B),
+   storage prefix pv2_, session ids PV-…
    PIN: 9377 (Teacher override)
 ═══════════════════════════════════════════════════════ */
 
 /* ── CONFIG ─────────────────────────────────────────── */
-const REVIEW_OPEN   = true;   // false = students locked out; only Teacher Access works. Set true to open.
+// Each part opens on its own. false = students locked out of that part;
+// Teacher Access still works. Set true to open.
 const SHARE_MODE    = !!window.SHARE_MODE;   // set by share.js — a visitor's link, never a student's
-/* The Teacher screen (see promptTeacherReview): the PIN holds in this tab; a Try-it link is ?share=…&teach=<form> */
-const TEACHER_KEY      = 'pvfiab_teacher';        // sessionStorage: '1' = the Teacher PIN was given in this tab
-const TEACHER_PICK_KEY = 'pvfiab_teacher_pick';   // sessionStorage: the last form picked
-const TEACH_FORMS      = ['A', 'B', 'C'];
-const TEACH = (() => {
-  const f = new URLSearchParams(location.search).get('teach') || '';
-  return SHARE_MODE && TEACH_FORMS.includes(f) ? f : null;
-})();
-function teacherUnlocked() { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } }
-function formLabel(form) { return 'Form ' + (form || '?'); }   // a form's name (the Teacher screen and its answer key)
+const WARM_UP_OPEN  = true;    // Step 1 · Warm Up — the reminders read themselves aloud
+const REVIEW_OPEN   = true;    // Step 2 · Review — no reminders
+const TEST_A_OPEN   = true;    // Step 3 · Test A — one try (a retake needs the Teacher PIN)
+const TEST_B_OPEN   = true;    // Step 4 · Test B — one try (a retake needs the Teacher PIN)
+// THE GATES (70% = PASS_PCT; the best try counts):
+//   Warm Up, Review   as many times as they like
+//   Review   opens after a Warm Up with 70% or better; a student who already passed the Review keeps it open
+//   Test A   opens after a Review with 70% or better
+//   Test B   opens after Test A is finished (any score)
+// The Teacher PIN lets one student past a gate (Module 4's rule: skipping a step "should need a teacher pin entry").
+// Scores are remembered on the device (and on the sheet: spot-sync.js / the 'progress' read at sign-in).
+// ANY_ORDER true = no gates at all (every open part can be started).
+const ANY_ORDER     = false;
+const PASS_PCT      = 70;
 const INSTRUCT_SECS = 15;
 const READ_SECS     = 12;
 const NEXT_SECS     = 8;
-const STORAGE_KEY   = 'pvfiab_session_v1';
-const SCORES_KEY    = 'pvfiab_scores_v1';
-const PVFIAB_SESSION_ID_KEY = 'pvfiab_session_id_v1';
-const SESSION_ID = (() => {
-  let id = localStorage.getItem(PVFIAB_SESSION_ID_KEY);
-  if (!id) { id = 'PV-' + Math.random().toString(36).slice(2, 9).toUpperCase(); localStorage.setItem(PVFIAB_SESSION_ID_KEY, id); }
+// Warm Up steps (kind 'step', none yet) are short (one small step of a problem), so their locks are short too
+const STEP_READ_SECS = 3;
+const STEP_NEXT_SECS = 3;
+const STORAGE_KEY   = 'pv2_session_v1';
+const SCORES_KEY    = 'pv2_scores_v1';
+const RNDQ_SESSION_ID_KEY = 'pv2_session_id_v1';
+const newSessionId = () => 'PV-' + Math.random().toString(36).slice(2, 9).toUpperCase();
+let SESSION_ID = (() => {
+  let id = localStorage.getItem(RNDQ_SESSION_ID_KEY);
+  if (!id) { id = newSessionId(); localStorage.setItem(RNDQ_SESSION_ID_KEY, id); }
   return id;
 })();
+
+const FORMS = ['W', 'R', 'A', 'B'];   // Warm Up · Review · Test A · Test B
+const isWarmUp = form => form === 'W';
+const isReview = form => form === 'R';
+const isTest   = form => form === 'A' || form === 'B';
+// The Warm Up and the Review teach (answer + why + the worked picture + the mistake named).
+const teaches = form => isReview(form) || isWarmUp(form);
+/* WHAT A TEST SHOWS AFTER EACH ANSWER — Mr. O 11/21: "Answer and Why" (like the reading rebuilds, SBAC Practice: Read
+   Literary and Inferences). 'why' = the same as the Review: ✅ / ❌, each row / option marked, the right answer shown, the
+   mistake named and why, heard to the end after a miss, and every fix on the score screen. 'mark' = right or wrong only
+   (the Base Ten engine's old test rule). The tests keep their other rules: one try, the real order, no reminder. */
+const TEST_FEEDBACK = 'why';
+const showsWhy = form => teaches(form) || (isTest(form) && TEST_FEEDBACK === 'why');
+// EVERY part keeps the real FIAB's order (spots 1–13) — the tests too: nothing is shuffled
+const keepsOrder = form => FORMS.includes(form);
+// The 💡 reminder is a Warm Up support only: there it is open and reads itself aloud when the question appears. The
+// Review and the tests show none (not even a "Need a hint?" button), whatever a question carries.
+const reminders = form => isWarmUp(form);
+const autoHint = form => isWarmUp(form);
+/* Only questions count toward the score. A Warm Up 'watch' (worked example, with its lesson video) and 'step' (one
+   step of a problem) are teaching, not scored (none yet: the lesson videos come later). */
+const isScored = q => !!q && !q.kind;
+const scoredCount = bank => (bank || []).filter(isScored).length;
+// Word help (a button per math word, data/words.js) is a support: the Warm Up and the Review have it; the tests do not.
+const wordHelp = form => form === 'W' || form === 'R';
+// "Try one like it" (Base Ten's Practice): none here — the Review asks no extra question after a miss
+const TWINS = {};
+const FORM_NAMES = { W: 'Warm Up', R: 'Review', A: 'Test A', B: 'Test B' };
+const testFlag = form => (form === 'A' ? TEST_A_OPEN : form === 'B' ? TEST_B_OPEN : false);
+function formOpen(form) {
+  return SHARE_MODE || (isWarmUp(form) ? WARM_UP_OPEN : isReview(form) ? REVIEW_OPEN : testFlag(form) && atSchoolNow());
+}
+const ANY_OPEN = WARM_UP_OPEN || REVIEW_OPEN || TEST_A_OPEN || TEST_B_OPEN;
+/* Sheet / dashboard game key — one per form */
+function gameKey(form) {
+  return { W: 'pvw-warmup', R: 'pvr-review', A: 'pva-test', B: 'pvb-test' }[form];
+}
+// The site's name on every printout (his SBAC title rule, 11/14)
+const SITE_TITLE = 'SBAC Practice: Place Value and Multidigit Whole Numbers';
+
+/* ── THE KINDS OF QUESTION ───────────────────────────── */
+// absent type = multiple choice (choices + answer) · 'entry' (a number, one digit, or a symbol) · 'grid' · 'ms'
+const qType = q => (q && (q.type === 'entry' || q.type === 'grid' || q.type === 'ms') ? q.type : 'mc');
+const isSymbol = q => !!q && q.type === 'entry' && !!q.symbol;
+const gridCols = q => (q && Array.isArray(q.cols) && q.cols.length === 2 ? q.cols : ['True', 'False']);
+// the kind in words (the answer key, the teacher's ◀ menu ▶)
+function kindName(q) {
+  const type = qType(q);
+  if (type === 'entry') return q.digit ? 'type a digit' : isSymbol(q) ? 'type a symbol' : 'type a number';
+  if (type === 'grid') return `${gridCols(q)[0]} or ${gridCols(q)[1]} table`;
+  if (type === 'ms') return 'select all that are true';
+  return 'multiple choice';
+}
+/* A typed number as the answer key keeps it: digits only — commas, spaces and $ removed, leading zeros removed
+   ("0" stays "0"). Anything that is not digits after that → null ("Type a number."). */
+function normEntry(s) {
+  const t = String(s == null ? '' : s).replace(/[,\s$]/g, '');
+  if (!/^\d+$/.test(t)) return null;
+  return t.replace(/^0+(?=\d)/, '');
+}
+/* A symbol answer (symbol: true): <, = or >, spaces dropped. Anything else → null ("Tap one of the three buttons.") */
+const SYMBOLS = ['<', '=', '>'];
+function normSymbol(s) {
+  const t = String(s == null ? '' : s).replace(/\s/g, '');
+  return SYMBOLS.includes(t) ? t : null;
+}
+// what the answer box takes, by kind: a symbol box its symbol, any other box a number
+const normFor = q => (isSymbol(q) ? normSymbol : normEntry);
+// the note when the box holds something it cannot take — read aloud (a correction is a direction, THE STANDARD 10/27)
+const entryNote = q => (isSymbol(q) ? 'Tap one of the three buttons.' : 'Type a number.');
+/* A student's own copy of a question. Multiple choice with fixedOrder (every one here: the real test lists the choices
+   in number order) keeps its order; any other one (a select-all's options too) gets a new order. A table's rows are
+   never moved; a typed answer has nothing to move. */
+function shuffleQ(q) {
+  if (Array.isArray(q.choices) && qType(q) === 'mc' && !q.fixedOrder) return { ...q, choices: [...q.choices].sort(() => Math.random() - 0.5) };
+  if (Array.isArray(q.options) && qType(q) === 'ms' && !q.fixedOrder) return { ...q, options: [...q.options].sort(() => Math.random() - 0.5) };
+  return { ...q };
+}
+/* Every control a student answers with — the read lock freezes them, Check freezes them for good */
+function answerControls() {
+  return Array.from(document.querySelectorAll('#answers .answer-btn, #answers .grid-cell, #answers .sym-btn, #entry-input'));
+}
+function lockControl(el, locked) {
+  el.disabled = locked;
+  el.classList.toggle('locked-choice', locked);
+}
 
 /* ── SHEET SUBMISSION ───────────────────────────────── */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzv8CWv1yyi8NeH04now9UxVL4IZm5yMqqsEGMcgGdrcAOWVB-aSp5siTvSSJXIUpzFMA/exec';
 
 let tabSwitchCount = 0;
 
-/* One saved miss: "[ID] (Skill) question (picked: answer)". The dashboard reads the
-   pick to show which wrong choice each student chose; " | " separates entries, so
-   it is swapped out of the pick just in case. */
+/* One saved miss: "[ID] (Skill) question (picked: answer)" — the standard every
+   review uses. Skill comes from data/skills.js by question id, so misses restored
+   from an older saved attempt still get tagged (a True/False row "A12.2" falls back to its table's "A12").
+   " | " separates entries, so it is swapped out of the pick just in case; a stem's line breaks become spaces. */
+function skillOf(id) {
+  const S = window.SKILLS || {};
+  return S[id] || S[String(id).replace(/\.\d+$/, '')];
+}
 function missEntry(m) {
+  const skill  = m.skill || skillOf(m.id) || 'Unsorted';
   const picked = m.yourAnswer == null || m.yourAnswer === '' ? '' :
     ` (picked: ${String(m.yourAnswer).replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim()})`;
-  return `[${m.id}] (${m.skill || 'Unsorted'}) ${m.q}${picked}`;
+  return `[${m.id}] (${skill}) ${String(m.q).replace(/\*\*/g, '').replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ').trim()}${picked}`;
+}
+
+/* What the sheet's "form" column says: Warm Up · Review · Test A · Test B, and "— Retake" on a
+   test taken again with the Teacher PIN */
+function formLabel(attempt) {
+  return FORM_NAMES[app.currentForm] + (app.isRetake && isTest(app.currentForm) ? ' — Retake' : '');
+}
+/* The attempt this session will be once it finishes (finished ones on this device + 1). */
+function upcomingAttempt() {
+  return (getFormAttempts(app.studentName)[app.currentForm] || 0) + 1;
 }
 
 function submitScorePartial() {
-  const pts = bankPoints(app.currentBank);
-  const pct = pts ? Math.round((app.score / pts) * 100) : 0;
+  const total = scoredCount(app.currentBank);
+  const pct = total ? Math.round((app.score / total) * 100) : 0;
   fetch(SHEET_URL, {
     method: 'POST', mode: 'no-cors',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action:    'submit',
-      game:      'pvfiab' + (app.currentForm || '?').toLowerCase() + '-review',
-      sessionId: SESSION_ID + '-' + (app.currentForm || 'x') + '-A' + (app.currentAttemptNum || 1),
+      game:      gameKey(app.currentForm),
+      sessionId: SESSION_ID + '-' + (app.currentForm || 'x'),
       name:      app.studentName || 'Unknown',
-      form:      'Form ' + (app.currentForm || '?'),
+      form:      formLabel(upcomingAttempt()),
       score:     app.score,
-      total:     pts,
+      total:     total,
       percent:   pct,
       status:    `In Progress (Q${app.currentIndex + 1}/${app.currentBank.length})`,
       done:           false,
       elapsed:        app.timerSeconds,
       tabSwitches:    tabSwitchCount,
       wrongQuestions: (app.missedQuestions||[]).map(missEntry).join(' | '),
-      missedSkills:   skillTally(app.missedQuestions),
       startedAt:      app.startedAt || '',
       finishedAt:     app.finishedAt || '',
-      events:         JSON.stringify(app.events || []),
+      // where the student is now, for the dashboard (Marcos 11/5: "i should know what question they are on"). The sheet
+      // keeps no status text, only the events, so the item rides at the end of this row's copy of the log (never in app.events).
+      events:         JSON.stringify([...(app.events || []), { e: 'on', q: app.currentIndex + 1, of: app.currentBank.length }]),
       timestamp:      new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })
     })
   }).catch(() => {});
 }
 
 function submitScoreFinal() {
-  const pts = bankPoints(app.currentBank);
-  const pct = pts ? Math.round((app.score / pts) * 100) : 0;
+  const total = scoredCount(app.currentBank);
+  const pct = total ? Math.round((app.score / total) * 100) : 0;
   fetch(SHEET_URL, {
     method: 'POST', mode: 'no-cors',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action:    'submit',
-      game:      'pvfiab' + (app.currentForm || '?').toLowerCase() + '-review',
+      game:      gameKey(app.currentForm),
       sessionId: SESSION_ID + '-' + (app.currentForm || 'x') + '-A' + (app.currentAttemptNum || 1),
       name:      app.studentName || 'Unknown',
-      form:      'Form ' + (app.currentForm || '?'),
+      form:      formLabel(app.currentAttemptNum),
       attempt:   app.currentAttemptNum || 1,
       score:     app.score,
-      total:     pts,
+      total:     total,
       percent:   pct,
       status:    'Complete',
       done:           true,
       elapsed:        app.timerSeconds,
       tabSwitches:    tabSwitchCount,
       wrongQuestions: (app.missedQuestions||[]).map(missEntry).join(' | '),
-      missedSkills:   skillTally(app.missedQuestions),
       startedAt:      app.startedAt || '',
       finishedAt:     app.finishedAt || '',
       events:         JSON.stringify(app.events || []),
@@ -164,10 +290,25 @@ const GUEST_SLOTS = {
 /* ── STATE ──────────────────────────────────────────── */
 let loggedInName    = '';
 let unlockedForms   = new Set();
+let retakeFor       = '';      // the test ('A' or 'B') the Teacher PIN unlocked a retake of; cleared on sign-in and Sign Out
 let pinModalCallback = null;
 let activeSpeakBtn  = null;
-let reviewMode      = false;
-let reviewAutoRun   = false;
+let reviewMode      = false;   // only the tests set these now: the Teacher screen replaced the Manual / Auto-run
+let reviewAutoRun   = false;   // pop-ups (the Lab's screen, 10/30) — the site no longer answers for the teacher
+
+/* 🧑‍🏫 THE TEACHER SCREEN (the Lab's screen, Marcos 10/30; Parts of Speech HQ's, 10/28): Teacher Access asks the PIN in
+   the page, then ONE screen: a part, a version — any part, nothing passed first. The PIN lasts for this tab
+   (sessionStorage) until ✕ Exit teacher. 👀 Try it as a student opens the guest view (share.js: nothing reaches the
+   sheet) on ?teach=<PART>.<version>, started the way a first try starts. */
+const TEACHER_KEY      = 'pv2_teacher';        // sessionStorage: '1' = the Teacher PIN was given in this tab
+const TEACHER_PICK_KEY = 'pv2_teacher_pick';   // sessionStorage: the last part and version picked
+const TEACH_PARTS      = ['W', 'R', 'A', 'B'];
+const versionCount = id => { const v = window['FORM_' + id + '_V']; return Array.isArray(v) && v.length ? v.length : 1; };
+const TEACH = (() => {
+  const m = /^([WRAB])\.(\d+)$/.exec(new URLSearchParams(location.search).get('teach') || '');
+  return SHARE_MODE && m ? { form: m[1], version: Number(m[2]) } : null;
+})();
+function teacherUnlocked() { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } }
 
 /* ── MATH HELPERS ───────────────────────────────────── */
 function frac(n, d) {
@@ -176,15 +317,18 @@ function frac(n, d) {
 function mixed(w, n, d) {
   return `<span class="mixed-num">${w}<span class="fraction"><span class="frac-top">${n}</span><span class="frac-bottom">${d}</span></span></span>`;
 }
+/* Text from the data as HTML: < > & shown as written (a stem like "752 > 2 + 50 + 700" is text, never a tag), a line
+   break in a stem ("5,162 + 734 = □\nType the sum.") as a line break, fractions stacked, a **cue word** bold (the
+   real test's "Select **True** or **False**", "does **not** round") */
 function formatMathText(raw) {
-  if (!raw) return '';
-  let s = raw;
+  if (raw == null || raw === '') return '';
+  let s = String(raw).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="cue">$1</strong>');
+  s = s.replace(/\n/g, '<br>');
+  s = s.replace(/□/g, '<span class="nb-box">□</span>');   // the box, big enough to see (the class font draws it tiny)
   s = s.replace(/(\d+)\s+(\d+)\/(\d+)/g, (_, w, n, d) => mixed(w, n, d));
   s = s.replace(/(\d+)\/(\d+)/g, (_, n, d) => frac(n, d));
   s = s.replace(/\bx\b/g, '×');
-  // the ◻ placeholder in comparison and missing-digit items —
-  // enlarged so it reads as the slot the student has to fill
-  s = s.replace(/&#9723;/g, '<span class="cmp-box">&#9723;</span>');
   return s;
 }
 
@@ -205,13 +349,13 @@ function numToWord(n) {
              'seventeen','eighteen','nineteen','twenty'];
   return w[parseInt(n)] !== undefined ? w[parseInt(n)] : n;
 }
+/* A symbol that stands alone as a word — "Enter the symbol (<, >, or =)", "< is not right.", "So the symbol is =." — is said
+   by its name; between two numbers it is a comparison ("is less than", "equals", below) */
+const SYMBOL_NAME = { '<': 'the less than sign', '>': 'the greater than sign', '=': 'the equal sign' };
 function convertToSpokenText(raw) {
-  return raw
-    // The \u25fb placeholder must be SPOKEN, not handed to the voice as a raw
-    // HTML entity (voices read "&#9723;" as digits, which lands exactly
-    // where the missing digit goes). "blank" names the slot without
-    // hinting at the answer.
-    .replace(/&#9723;|\u25fb/g, ' blank ')
+  return String(raw)
+    .replace(/\*\*/g, '')                                   // a **cue word** is said as the word (never "star star")
+    .replace(/(^|[\s(])([<>=])(?=[.,;:!?)]|\s+is\b|$)/g, (_, a, sym) => a + SYMBOL_NAME[sym])
     .replace(/\u00a0{2,}/g, ', ')
     .replace(/(\d+)\s+(\d+)\/(\d+)/g, (_, w, n, d) => {
       const dWord = denomToWord(d), nNum = parseInt(n);
@@ -224,17 +368,17 @@ function convertToSpokenText(raw) {
       return `${numToWord(n)} ${dFinal}`;
     })
     .replace(/×/g, ' times ')
+    .replace(/÷/g, ' divided by ')
+    .replace(/□(?=[?.!,;:])/g, ' blank')                    // the box for the missing number is read "blank" (Marcos 11/14: "blank
+    .replace(/□/g, ' blank ')                                // everywhere"): "= □?" is "equals blank?", never "equals blank what?"; "61,4□8" is "61,4 blank 8"
+    .replace(/(^|\s)>(?=\s|$)/g, '$1is greater than')
+    .replace(/(^|\s)<(?=\s|$)/g, '$1is less than')
     .replace(/(^|\s)\+(?=\s|$)/g, '$1plus')
     .replace(/(^|\s)=(?=\s|$)/g, '$1equals')
-    // < and > said as words (11/16, for Ava: between number words she said nothing for them — "four hundred
-    // ninety-nine < five hundred" came out "499, 500" — and the feedback's word list dropped them, so a row was read
-    // "540 40 plus 500 False")
-    // a sign that IS the answer: "The correct answer is: less than" · "the answer is less than."
-    .replace(/(:\s*|\bis\s+)<(?=[\s.,;!?]|$)/g, '$1less than')
-    .replace(/(:\s*|\bis\s+)>(?=[\s.,;!?]|$)/g, '$1greater than')
-    .replace(/(^|\s)<(?=[\s.,;!?]|$)/g, '$1is less than')
-    .replace(/(^|\s)>(?=[\s.,;!?]|$)/g, '$1is greater than')
-    .replace(/\bx\b/g, ' times ');
+    .replace(/\bx\b/g, ' times ')
+    .replace(/\s\+\s/g, ' plus ')
+    .replace(/\s−\s/g, ' minus ')
+    .replace(/(^|\s)\?(?=\s|$)/g, '$1what?');   // a step's "3 × 5 = ?" is asked ("equals what?"), and the "?" lights with "what"
 }
 
 /* ── LETTER GRADE ───────────────────────────────────── */
@@ -271,11 +415,198 @@ function getFirstName(name) {
 
 let hlTimer = null;
 const liveUtterances = new Set();   // speech in progress, held so its events still arrive
+/* ── LISTEN, THEN NEXT (Marcos 10/11: "these should be forced for them to hear like in Science… the kids
+   have to hear something before they can move on to the next item") ──
+   After a MISS in the Warm Up or the Review, the Next button stays hidden until the mistake and
+   the right answer have been heard to the end. One big Listen button; stopping early does not count; a
+   second tap while it is speaking does nothing. A device that will not speak (no sound started within 4 s,
+   or the voice reports an error) gets a wait long enough to read it, then an "I read it" button.
+   Same rules and numbers as guide.js in science-starting-and-stopping. Not in the tests (they show no
+   answer), not after a right answer, not in the teacher's look.
+   What it proves: the audio played to the end. Not that the child listened. */
+const LISTEN_START_WAIT = 4000;
+const listenDwellMs = words => Math.min(15000, Math.max(3000, words * 450));
+let listenJob = null;   // the forced listen now speaking, if any
+
 function stopActiveSpeech() {
   clearTimeout(hlTimer);
+  if (listenJob && !listenJob.settled) listenJob.abort();   // cut off before the end → it does not count
   window.speechSynthesis.cancel();
   document.querySelectorAll('.wrd.hl').forEach(e => e.classList.remove('hl'));
   if (activeSpeakBtn) { activeSpeakBtn.textContent = '🔊'; activeSpeakBtn = null; }
+}
+
+/* ── THE 💡 REMINDER (Base Ten's hint box; here it is the Warm Up's "Reminder", 11/19) ──
+   "The hints should not play automatically. They should be there if
+   needed." — still the rule in Practice B. In Practice A and the Warm Up the hint is open
+   and reads itself aloud (Marcos 10/15, see autoHint). Until the student taps 💡 Need a hint?, only that button shows
+   and nothing is read. Once opened, the hint has its own 🔊 on the LEFT,
+   same toggle as every other speaker (tap to play, tap to stop, tap again
+   to restart); every word (including "Hint:") is a span for the highlight.
+   The question's 🔊 reads the question only. */
+const REMINDER = 'Reminder: ';   // the box's first word, read with it
+function hintBoxHTML(hint, shown) {
+  if (!shown) {
+    return `<div class="hint-wrap"><button type="button" class="hint-reveal-btn" ` +
+      `aria-label="Show the reminder" onclick="event.stopPropagation(); app.showHint()">` +
+      `💡 Need a reminder?</button></div>`;
+  }
+  const words = (REMINDER + hint).split(/\s+/)
+    .map(w => `<span class="wrd">${formatMathText(w)}</span>`).join(' ');
+  return `<div class="hint-box"><button type="button" class="speak-btn hint-speak-btn" ` +
+    `title="Read the reminder aloud" aria-label="Read the reminder aloud" ` +
+    `onclick="event.stopPropagation(); speakHint(this)">🔊</button>` +
+    `<span class="hint-text"><span aria-hidden="true">💡</span> ${words}</span>${videoBtnHTML('hint', '🎬 Show me')}</div>`;
+}
+// what the Warm Up's video card says when a part was jumped over (read aloud; recorded with the other lines)
+const VIDEO_SKIPPED = 'You skipped a part. Press Play. Watch it all.';
+window.MM4_VIDEO_SAYS = ['Press Play. Watch the video to the end.', 'Press Play to watch.', VIDEO_SKIPPED];
+/* 🎬 Show me (beside the hint) / 🎬 Watch how (after a miss): the video for this kind of question (Marcos 11/13).
+   Practice only (MM4Video.forQuestion); never plays on its own; no glow — it is help, not a step (Marcos 11/4). */
+function videoBtnHTML(why, label) {
+  const ch = window.MM4Video && typeof app !== 'undefined' ? MM4Video.forQuestion(app.currentQ(), app.currentForm) : null;
+  if (!ch) return '';
+  return `<button type="button" class="video-show-btn" data-why="${why}" aria-expanded="false" ` +
+    `onclick="event.stopPropagation(); app.showVideo('${why}', this)">${label}</button>`;
+}
+
+function speakHint(btn) {
+  if (activeSpeakBtn === btn) { stopActiveSpeech(); return; }
+  stopActiveSpeech();
+  const q = app.currentQ();
+  if (!q || !q.hint || !reminders(app.currentForm)) return;
+  const spans = Array.from(btn.parentElement.querySelectorAll('.wrd'));
+  activeSpeakBtn = btn;
+  btn.textContent = '⏹';
+  const u = new SpeechSynthesisUtterance(sayWords(spans, REMINDER + q.hint, (REMINDER + q.hint).split(/\s+/)));
+  english(u); u.rate = READ_RATE;
+  u.onboundary = e => {
+    if (e.name !== 'word') return;
+    spans.forEach(el => el.classList.remove('hl'));
+    lightAt(spans, u.text, e.charIndex);
+  };
+  u.onend = () => {
+    spans.forEach(el => el.classList.remove('hl'));
+    if (activeSpeakBtn === btn) { btn.textContent = '🔊'; activeSpeakBtn = null; }
+  };
+  addHighlightFallback(u, spans);
+  window.speechSynthesis.speak(u);
+}
+
+/* ── A 🔊 FOR ONE CHOICE, OPTION OR TRUE/FALSE ROW ──
+   The same toggle as every speaker (tap to play, tap to stop, tap again to restart). On its first tap the words of
+   what it reads become spans, and each one lights as the voice says it (sayWords → lightAt, at READ_RATE in the
+   device's English voice — the one path every reading on this site takes, so the recorded-voice harvest finds it). */
+function speakButton(title, onSpeak) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'choice-speak-btn';
+  b.textContent = '🔊';
+  b.title = title;
+  b.setAttribute('aria-label', title);
+  b.onclick = e => { e.stopPropagation(); onSpeak(); };
+  return b;
+}
+function speakItem(speakBtn, host, text, prefixHTML = '') {
+  if (activeSpeakBtn === speakBtn) { stopActiveSpeech(); return; }
+  stopActiveSpeech();
+  if (!host.querySelector('.wrd')) {
+    let html = prefixHTML;
+    String(text).split(/(\s+)/).forEach(w => { html += /^\s+$/.test(w) ? w : (w ? `<span class="wrd">${formatMathText(w)}</span>` : ''); });
+    host.innerHTML = html.trim();
+  }
+  const hlSpans = Array.from(host.querySelectorAll('.wrd'));
+  activeSpeakBtn = speakBtn;
+  speakBtn.textContent = '⏹';
+  const u = new SpeechSynthesisUtterance(sayWords(hlSpans, text, String(text).split(/\s+/).filter(Boolean)));
+  english(u); u.rate = READ_RATE;
+  u.onboundary = e => {
+    if (e.name !== 'word') return;
+    host.querySelectorAll('.wrd.hl').forEach(el => el.classList.remove('hl'));
+    lightAt(hlSpans, u.text, e.charIndex);
+  };
+  u.onend = () => {
+    host.querySelectorAll('.wrd.hl').forEach(el => el.classList.remove('hl'));
+    if (activeSpeakBtn === speakBtn) { speakBtn.textContent = '🔊'; activeSpeakBtn = null; }
+  };
+  addHighlightFallback(u, hlSpans);
+  window.speechSynthesis.speak(u);
+}
+
+/* ── WORD HELP (Marcos 10/10) ──
+   Each math word in the question gets a button under it. Tapping one opens a
+   card: what the word means, an example, sometimes a picture, and its own 🔊.
+   Nothing opens or speaks on its own. The Warm Up and the Review only (see wordHelp) —
+   the tests check whether the student knows these words. Every open is logged
+   (event "word") so the dashboard can show who needed which word. */
+const WORD_MAX = 4;
+function wordsIn(q) {
+  // the stem, and a True/False table's rows or a select-all's options (their words are read too)
+  const parts = [q.q].concat((q.rows || []).map(r => r.text), (q.options || []).map(o => o.text));
+  const text = ' ' + parts.map(t => String(t)).join(' ').toLowerCase() + ' ';
+  const found = [];
+  (window.WORDS || []).forEach(w => {
+    let at = -1;
+    w.find.forEach(ph => {
+      const m = new RegExp('[^a-z]' + ph.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^a-z]').exec(text);
+      if (m && (at < 0 || m.index < at)) at = m.index;
+    });
+    if (at >= 0) found.push({ w, at });
+  });
+  return found.sort((a, b) => a.at - b.at).slice(0, WORD_MAX).map(x => x.w);
+}
+function wordChipsHTML(q, openKey) {
+  const list = wordsIn(q);
+  if (!list.length) return '';
+  const chips = list.map(w =>
+    `<button type="button" class="word-chip${w.key === openKey ? ' open' : ''}" aria-expanded="${w.key === openKey}" ` +
+    `onclick="app.showWord('${w.key}')">${w.word}</button>`).join('');
+  const w = list.find(x => x.key === openKey);
+  const card = !w ? '' :
+    `<div class="word-card" role="note"><button type="button" class="speak-btn word-speak-btn" title="Read this aloud" ` +
+    `aria-label="Read the meaning of ${w.word} aloud" onclick="speakWordCard(this)">🔊</button>` +
+    `<div class="word-card-text"><div class="word-card-means">${wrapWords('<strong>' + w.word + '</strong> — ' + formatMathText(w.means))}</div>` +
+    `<div class="word-card-ex">${wrapWords('<em>Example:</em> ' + formatMathText(w.ex))}</div>` +
+    `${w.pic ? M2V.picHTML(w.pic) : ''}</div>` +
+    `<button type="button" class="word-close" aria-label="Close" onclick="app.showWord('${w.key}')">✕</button></div>`;
+  return `<div class="word-row"><span class="word-label" aria-hidden="true">📖 Word help:</span>${chips}</div>${card}`;
+}
+function speakWordCard(btn) {
+  if (activeSpeakBtn === btn) { stopActiveSpeech(); return; }
+  stopActiveSpeech();
+  const spans = Array.from(btn.parentElement.querySelectorAll('.word-card-text .wrd')).filter(s => !s.closest('.m2-vis') && /[A-Za-z0-9+=×÷−<>□]/.test(s.textContent));   // a card's picture is not read
+  if (!spans.length) return;
+  activeSpeakBtn = btn;
+  btn.textContent = '⏹';
+  // the card's word, then a stop: "times as many. Times as many means …" (the dash on screen is not read)
+  const word = Array.from(btn.parentElement.querySelectorAll('.word-card-means strong .wrd')).pop();
+  const u = new SpeechSynthesisUtterance(sayWords(spans, spans.map(sp => sp.textContent + (sp === word && !/[.!?:]$/.test(sp.textContent) ? '.' : '')).join(' ')));
+  english(u); u.rate = READ_RATE;
+  u.onboundary = e => {
+    if (e.name !== 'word') return;
+    spans.forEach(el => el.classList.remove('hl'));
+    lightAt(spans, u.text, e.charIndex);
+  };
+  u.onend = () => {
+    spans.forEach(el => el.classList.remove('hl'));
+    if (activeSpeakBtn === btn) { btn.textContent = '🔊'; activeSpeakBtn = null; }
+  };
+  addHighlightFallback(u, spans);
+  window.speechSynthesis.speak(u);
+}
+
+/* ── PART BANNER (Marcos 10/8: "I want to be able to know which part the
+   students are on") — a big colored label on top of every question:
+   the step number and the part's name, one color per part. ── */
+const PART_BANNER = { W: ['🔥', 'Step 1 · Warm Up', 'pb-warm-up'], R: ['📘', 'Step 2 · Review', 'pb-review'], A: ['📝', 'Step 3 · Test A', 'pb-quiz'], B: ['📝', 'Step 4 · Test B', 'pb-quiz'] };
+const retakeTag = form => (app.isRetake && isTest(form) ? ' — Retake' : '');
+function setPartBanner(form) {
+  const el = document.getElementById('part-banner');
+  const p = PART_BANNER[form];
+  if (!el || !p) return;
+  el.className = 'part-banner ' + p[2];
+  el.innerHTML = `<span aria-hidden="true">${p[0]}</span> ${p[1]}${retakeTag(form)}` +
+    (reviewMode ? ' <span class="pb-teacher">(teacher view)</span>' : '');
 }
 
 /* ── HIGHLIGHT FALLBACK ─────────────────────────────
@@ -326,119 +657,155 @@ function addHighlightFallback(u, spans) {
   hlTimer = setTimeout(step, 500);
 }
 
-/* ── ITEM-TYPE HELPERS ──────────────────────────────
-   Typed answers are compared with commas, spaces and
-   dollar signs stripped, so "47,400" and "47400" both
-   count as correct. */
-function normalizeEntry(s) {
-  return String(s == null ? '' : s).trim().toLowerCase().replace(/[,\s$]/g, '');
-}
-
-/* ── SESSION EVENT LOG ───────────────────────────────
-   Records what happened and when, so an attempt can be read
-   as a chronology: started, left, returned, resumed, finished.
-   elapsed is time ON TASK (the clock pauses while the page is
-   hidden), which is why it differs from wall-clock span. */
-function logEvent(kind, extra) {
-  if (!app.events) app.events = [];
-  app.events.push(Object.assign({
-    at: new Date().toISOString(),
-    e:  kind,
-    q:  (app.currentIndex || 0) + 1,
-    on: app.timerSeconds || 0
-  }, extra || {}));
-  if (app.events.length > 200) app.events.splice(0, app.events.length - 200);
-}
-
-/* Points available in a bank. A grid is worth one point PER ROW,
-   so each statement is scored and reported on its own — that is
-   what makes the wrong-answer report usable for reteaching. */
-function bankPoints(bank) {
-  return (bank || []).reduce((t, q) => t + (q.type === 'grid' ? q.rows.length : 1), 0);
-}
-
-/* Group missed elements by skill, most-missed first.
-   Returns [{ skill, count }] — the reteaching list. */
-function skillBreakdown(missed) {
-  const counts = {};
-  (missed || []).forEach(m => {
-    const k = m.skill || 'Unsorted';
-    counts[k] = (counts[k] || 0) + 1;
-  });
-  return Object.entries(counts)
-    .map(([skill, count]) => ({ skill, count }))
-    .sort((a, b) => b.count - a.count || a.skill.localeCompare(b.skill));
-}
-
-/* Flat "Rounding x3, Expanded form x1" for the Google Sheet,
-   so the column is readable even without the dashboard. */
-function skillTally(missed) {
-  return skillBreakdown(missed).map(s => `${s.skill} x${s.count}`).join(', ');
-}
-
-/* Skill tag for a scored element. Grids carry one skill per row. */
-function skillFor(q, rowIdx) {
-  const s = (window.SKILLS || {})[q.id];
-  if (Array.isArray(s)) return s[rowIdx] || s[0] || 'Unsorted';
-  return s || 'Unsorted';
-}
-
-/* The < > = pad's three signs (the pad, and the Teacher screen's answer key) */
-const SYMBOL_CHOICES = [
-  { s: '<', word: 'is less than' },
-  { s: '>', word: 'is greater than' },
-  { s: '=', word: 'is equal to' }
-];
-
-/* Every control a student can answer with — used by the
-   read lock and by confirm to freeze the item. */
-function answerControls() {
-  return document.querySelectorAll('.answer-btn, .grid-cell, #entry-input');
-}
-
-function lockControl(el, locked) {
-  el.disabled = locked;
-  el.classList.toggle('locked-choice', locked);
-}
-
 /* ── ATTEMPT TRACKING ───────────────────────────────── */
 function getFormAttempts(name) {
   const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
-  const counts = { A: 0, B: 0, C: 0 };
+  const counts = { W: 0, R: 0, A: 0, B: 0 };
   scores.filter(s => s.name === name && s.done).forEach(s => {
     if (counts[s.form] !== undefined) counts[s.form]++;
   });
   return counts;
 }
 
-function allFormsCompletedOnce(name) {
+/* ── WORK FROM OTHER CHROMEBOOKS (Marcos 11/6: "do option 2") ──
+   This device remembers only the tries made on it, so a student who finished three parts on another Chromebook
+   was sent back to the Warm Up. At sign-in the site asks the sheet for this ONE student's finished tries (the
+   sheet script's 'progress' read, a POST so the name is not in the address). For each part where the sheet has
+   more finished tries than this device, the missing ones are added here, best first — so every lock and each
+   test's one try count them. No answer in 8 s, or no network: the site goes on with
+   this device's own record, as before. */
+const SHEET_WAIT_MS = 8000;
+function addSheetTries(name, games) {
+  const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+  let added = 0;
+  FORMS.forEach(form => {
+    const tries = ((games || {})[gameKey(form)] || [])
+      .filter(t => Number(t.total) > 0)
+      .sort((a, b) => b.score / b.total - a.score / a.total);   // best first: the best score always comes over
+    const here = scores.filter(s => s.name === name && s.form === form && s.done).length;
+    tries.slice(0, Math.max(0, tries.length - here)).forEach((t, i) => {
+      const at = new Date(t.finishedAt), when = isNaN(at) ? new Date() : at;
+      scores.push({ name, form, attempt: here + i + 1, score: Number(t.score), total: Number(t.total),
+        pct: Math.round(t.score / t.total * 100), elapsed: 0, date: when.toLocaleDateString(),
+        time: when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), done: true, fromSheet: true });
+      added++;
+    });
+  });
+  if (added) localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
+  return added;
+}
+function loadSheetProgress(name) {
+  if (SHARE_MODE || !name || /\(Guest\)$/.test(name)) return Promise.resolve(0);
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctl) ctl.abort(); }, SHEET_WAIT_MS);
+  return fetch(SHEET_URL, { method: 'POST', body: JSON.stringify({ action: 'progress', name, games: FORMS.map(gameKey) }), signal: ctl ? ctl.signal : undefined })
+    .then(r => r.json())
+    .then(d => (d && d.name === name ? addSheetTries(name, d.games) : 0))
+    .catch(() => 0)
+    .finally(() => clearTimeout(timer));
+}
+let sheetProgressToken = 0;
+
+/* Each test is one try. Once Test A (or B) is finished on this device (or on the sheet) its button reads
+   "Finished"; a retake needs the Teacher PIN every time. The Warm Up and the Review have no limit. */
+function testDone(name, form) {
+  return isTest(form) && (getFormAttempts(name)[form] || 0) > 0;
+}
+
+/* ── THE GATES (see PASS_PCT) ── */
+/* This student's best finished attempt at a part on this device, or null */
+function bestScore(name, form) {
+  const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
+  return scores.filter(s => s.name === name && s.form === form && s.done && s.total > 0)
+    .reduce((best, s) => (!best || s.score / s.total > best.score / best.total ? s : best), null);
+}
+function passed(name, form) {
+  const best = bestScore(name, form);
+  return !!best && best.score / best.total * 100 >= PASS_PCT;
+}
+/* How many right it takes: 70% of 13 questions = 10 (9.1, rounded up) */
+function needFor(form) {
+  return Math.ceil(PASS_PCT / 100 * scoredCount(window['FORM_' + form]));
+}
+/* Why the Warm Up is not open for this student yet ('' = it is open): it has no gate */
+function warmUpWait(name) {
+  return '';
+}
+/* Why the Review is not open for this student yet ('' = it is open). A student who already passed the
+   Review keeps it. */
+function reviewWait(name) {
+  if (ANY_ORDER || SHARE_MODE || passed(name, 'R')) return '';
   const a = getFormAttempts(name);
-  return a.A >= 1 && a.B >= 1 && a.C >= 1;
+  if (!a.W) return 'Finish the Warm Up first';
+  if (!passed(name, 'W')) return `Get ${needFor('W')} of ${scoredCount(window.FORM_W)} on the Warm Up first`;
+  return '';
+}
+/* Why Test A is not open for this student yet ('' = it is open): 70% on the Review (best try counts) */
+function testAWait(name) {
+  if (ANY_ORDER || SHARE_MODE) return '';
+  const a = getFormAttempts(name);
+  if (a.R === 0) return 'Finish the Review first';
+  if (!passed(name, 'R')) return `Get ${needFor('R')} of ${scoredCount(window.FORM_R)} on the Review first`;
+  return '';
+}
+/* Why Test B is not open for this student yet ('' = it is open): Test A finished, any score */
+function testBWait(name) {
+  if (ANY_ORDER || SHARE_MODE) return '';
+  return getFormAttempts(name).A === 0 ? 'Finish Test A first' : '';
+}
+function waitFor(form, name) {
+  return form === 'R' ? reviewWait(name) : form === 'A' ? testAWait(name) : form === 'B' ? testBWait(name) : warmUpWait(name);
+}
+
+/* A form that is not open yet shows a gray "Not open yet" button. waiting = open but not yet earned: looks locked,
+   still tappable so it can explain why (the Teacher PIN lets the student past). done = a finished test: looks
+   locked, still tappable so the teacher can give a retake. */
+function setFormButton(form, label, sub, waiting, done) {
+  const btn = document.getElementById('btn-form-' + form);
+  if (!btn) return;
+  const open = formOpen(form);
+  btn.disabled = !open;
+  btn.classList.toggle('locked', !open || !!waiting || !!done);
+  btn.innerHTML = !open
+    ? `🔒 ${label.replace(/^\S+\s/, '')}<span class="form-btn-sub">${schoolOnly(form) ? 'At school only' : 'Not open yet'}</span>`
+    : waiting
+      ? `🔒 ${label.replace(/^\S+\s/, '')}<span class="form-btn-sub">${waiting}</span>`
+      : done
+        ? `🔒 ${label.replace(/^\S+\s/, '')}<span class="form-btn-sub">${done}</span>`
+        : `${label}<span class="form-btn-sub">${sub}</span>`;
+}
+
+/* The numbers the start screen and the directions say (how many questions, how many to pass) come from the data,
+   so they stay right when data/ is made again: <span data-count="W"></span> · <span data-need="P"></span> */
+function fillCounts() {
+  document.querySelectorAll('[data-count]').forEach(el => { el.textContent = String(scoredCount(window['FORM_' + el.dataset.count])); });
+  document.querySelectorAll('[data-need]').forEach(el => { el.textContent = String(needFor(el.dataset.need)); });
 }
 
 function applyFormLocks(name) {
-  const attempts = getFormAttempts(name);
-  const allDone1 = allFormsCompletedOnce(name);
-
-  ['A', 'B', 'C'].forEach(form => {
-    const btn = document.getElementById(`btn-form-${form}`);
-    if (!btn) return;
-    const done = attempts[form];
-    const sub  = btn.querySelector('.form-btn-sub');
-
-    if (done === 0) {
-      btn.classList.remove('locked');
-      sub.textContent = '15 questions';
-    } else if (done === 1 && !allDone1) {
-      btn.classList.add('locked');
-      sub.textContent = '✅ Done · finish other forms to retry';
-    } else if (done === 1 && allDone1) {
-      btn.classList.remove('locked');
-      sub.textContent = '🔁 Attempt 2 available';
-    } else {
-      btn.classList.add('locked');
-      sub.textContent = '🔒 2/2 attempts used';
-    }
+  // Warm Up: no limit. After a try the button shows the best score and what opens the Review.
+  const bestW = bestScore(name, 'W'), nW = scoredCount(window.FORM_W);
+  setFormButton('W', '🔥 Warm Up',
+    !bestW ? `${nW} questions · 💡 reminders read to you`
+    : passed(name, 'W') ? `✅ Best: ${bestW.score} of ${bestW.total} · do it again any time`
+    : `🔁 Best: ${bestW.score} of ${bestW.total} · get ${needFor('W')} to open the Review`,
+    warmUpWait(name));
+  // Review: waits for 70% on the Warm Up; no limit. After a try the button shows the best score and what opens Test A.
+  const bestR = bestScore(name, 'R'), nR = scoredCount(window.FORM_R);
+  setFormButton('R', '📘 Review',
+    !bestR ? `${nR} questions · the answer after each one`
+    : passed(name, 'R') ? `✅ Best: ${bestR.score} of ${bestR.total} · review again any time`
+    : `🔁 Best: ${bestR.score} of ${bestR.total} · get ${needFor('R')} to open Test A`,
+    reviewWait(name));
+  // The tests: one try each; a finished one waits for the Teacher PIN (then reads "Retake")
+  ['A', 'B'].forEach(form => {
+    const n = scoredCount(window['FORM_' + form]);
+    const done = testDone(name, form);
+    const again = done && retakeFor === form;
+    setFormButton(form, again ? `🔁 Retake ${FORM_NAMES[form]}` : `📝 ${FORM_NAMES[form]}`,
+      again ? `Unlocked by your teacher · ${n} questions · one try` : `${n} questions · one try`,
+      done ? '' : waitFor(form, name),
+      done && !again ? '✅ Finished · a retake needs your teacher' : '');
   });
 }
 
@@ -657,16 +1024,35 @@ function wrapWords(html) {
 /* ══════════════════════════════════════════════════════
    APP OBJECT
 ══════════════════════════════════════════════════════ */
+/* ── SESSION EVENT LOG ───────────────────────────────
+   start · leave · return · resume · close · finish, each with the
+   on-task clock. elapsed is time ON TASK: the timer pauses while the
+   page is hidden and counts ticks, so a slept device cannot inflate it. */
+function logEvent(kind, extra) {
+  if (!app.events) app.events = [];
+  app.events.push(Object.assign({
+    at: new Date().toISOString(),
+    e:  kind,
+    q:  (app.currentIndex || 0) + 1,
+    on: app.timerSeconds || 0
+  }, extra || {}));
+  if (app.events.length > 200) app.events.splice(0, app.events.length - 200);
+}
+
 /* ── PINNED FORM LABEL (form-label.js) ──────────────────
    A big colored label pinned to the top of the test screens naming
    the form or part this student is on, so Mr. O can read it from
    across the room (Marcos 10/20). show() calls syncFormLabel(). */
-const FORM_LABEL_COLORS = { A: 'blue', B: 'purple', C: 'green' };
+const PART_LABEL_COLORS = { 'pb-pre-warm-up': '#9c640c', 'pb-warm-up': '#d35400', 'pb-practice-a': '#1e8449', 'pb-practice-b': '#117a65', 'pb-review': '#2471a3', 'pb-quiz': '#3b2491' };
+let formLabelShown = null;   // [form, text, color] — the results screen keeps the label the questions had
 function syncFormLabel(screenId) {
   if (!window.FormLabel) return;
-  const f = app.currentForm;
-  if (!f || !['quiz-screen', 'end-screen'].includes(screenId)) return FormLabel.hide();
-  FormLabel.show('📝 Form ' + f, FORM_LABEL_COLORS[f] || 'slate');
+  const f = app.currentForm, p = PART_BANNER[f];
+  if (!p || !['quiz-screen', 'end-screen'].includes(screenId)) return FormLabel.hide();
+  if (screenId === 'end-screen' && formLabelShown && formLabelShown[0] === f + retakeTag(f)) return FormLabel.show(formLabelShown[1], formLabelShown[2]);
+  const text = `${p[0]} ${p[1]}${retakeTag(f)}`;
+  formLabelShown = [f + retakeTag(f), text, PART_LABEL_COLORS[p[2]] || 'slate'];
+  FormLabel.show(text, formLabelShown[2]);
 }
 
 const app = {
@@ -680,7 +1066,10 @@ const app = {
   streak:            0,
   missedQuestions:   [],
   currentAttemptNum: 1,
-  selectedAnswer:    null,
+  selectedAnswer:    null,    // multiple choice: the choice picked
+  gridPicks:         null,    // True/False table: one pick per row ('True' / 'False' / null)
+  msPicks:           null,    // select all: the option texts picked
+  isRetake:          false,   // a test taken again with the Teacher PIN
   questionLocked:    false,
   timerSeconds:      0,
   timerInterval:     null,
@@ -691,7 +1080,7 @@ const app = {
 
   /* ── screens ── */
   show(id) {
-    ['start-screen','readaloud-screen','directions-screen','quiz-screen','end-screen','scoreboard-screen','teacher-screen','key-screen']
+    ['start-screen','readaloud-screen','directions-screen','quiz-screen','end-screen','scoreboard-screen','teacher-screen','key-screen','slide-screen']
       .forEach(s => document.getElementById(s).classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
     syncFormLabel(id);
@@ -708,7 +1097,7 @@ const app = {
 
   /* ── READ ALOUD INTRO ── */
   showReadAloudIntro() {
-    if (!REVIEW_OPEN && !SHARE_MODE) return;
+    if (!SHARE_MODE && (!ANY_OPEN)) return;
     document.getElementById('welcome-panel').classList.add('hidden');
     this.show('readaloud-screen');
     introTimer = setTimeout(speakReadAloudIntro, 150);   // announces itself (show() just cancelled any speech; leaving first cancels this)
@@ -757,7 +1146,7 @@ const app = {
     if (SHARE_MODE) this._shareSignIn();
   },
 
-  /* Shared preview: no roster, no student number — straight to the forms. */
+  /* Shared preview: no roster, no student number — straight to the parts. */
   _shareSignIn() {
     loggedInName     = 'Guest';
     this.studentName = 'Guest';
@@ -825,41 +1214,62 @@ const app = {
       const loginCard = document.getElementById('login-step-card');
       if (loginCard) loginCard.classList.add('hidden');
       document.getElementById('form-select-section').classList.remove('hidden');
+      retakeFor = '';           // a PIN unlock never carries over to the next student
       applyFormLocks(displayName);
       this.checkResume();
+      this.waitForSheetWork(displayName);
     }
+  },
+
+  /* The parts wait a moment while the sheet is asked for this student's work from other Chromebooks */
+  waitForSheetWork(name) {
+    const section = document.getElementById('form-select-section');
+    const token = ++sheetProgressToken;
+    section.classList.add('loading-work');
+    loadSheetProgress(name).then(added => {
+      if (token !== sheetProgressToken) return;           // another student signed in meanwhile
+      section.classList.remove('loading-work');
+      if (added && loggedInName === name) applyFormLocks(name);
+    });
   },
 
   /* ── ATTEMPT START ── */
   attemptStart(form) {
-    if (!this.studentName) return;
-    const attempts = getFormAttempts(this.studentName);
-    const done     = attempts[form];
-    const allDone1 = allFormsCompletedOnce(this.studentName);
-    const name1    = getFirstName(this.studentName);
-
-    if (done === 0) {
-      this.startSession(form);
-    } else if (done === 1 && !allDone1) {
-      alert(`⚠️ ${name1}, you need to finish all three forms before you can retry Form ${form}. Complete the remaining forms first!`);
-    } else if (done === 1 && allDone1) {
-      this.startSession(form);
-    } else if (done >= 2 && !unlockedForms.has(form)) {
-      this.showPinModal(
-        `🔓 Unlock Form ${form}`,
-        `${name1} has already used both attempts for Form ${form}. Enter Teacher PIN to allow an extra retry.`,
-        () => { unlockedForms.add(form); this.startSession(form); }
-      );
-    } else {
-      this.startSession(form);
+    if (document.getElementById('form-select-section').classList.contains('loading-work')) return;   // still looking for their work
+    if (!this.studentName || !FORMS.includes(form) || !formOpen(form)) return;
+    // A test is one try — a finished one needs the Teacher PIN; the PIN unlocks ONE retake (the button then reads
+    // "🔁 Retake …" and the student taps it to start: the same form, a new session id, "— Retake" on the sheet)
+    if (isTest(form) && testDone(this.studentName, form)) {
+      if (retakeFor === form) { retakeFor = ''; this.startSession(form, { retake: true }); return; }
+      this.requestRetake(form);
+      return;
     }
+    // The gates: the Review waits for 70% on the Warm Up; Test A waits for 70% on the Review; Test B waits for a
+    // finished Test A. The Teacher PIN lets this one student past.
+    const why = waitFor(form, this.studentName);
+    if (why) {
+      this.showPinModal(
+        '📘 Not Yet',
+        `${getFirstName(this.studentName)}: ${why.charAt(0).toLowerCase() + why.slice(1)}. ` +
+        `Teachers: enter your PIN to let this student start ${form === 'R' ? 'the Review' : form === 'W' ? 'the Warm Up' : FORM_NAMES[form]} now.`,
+        () => this.startSession(form)
+      );
+      return;
+    }
+    this.startSession(form);
   },
 
-  /* ── TEACHER SCREEN (Marcos 11/8: "update the sbac reviews" — the Teacher screen of 10/28) ──
-     Teacher Access → the Teacher PIN in the page → pick a form → 👀 Try it as a student or ✅ Answer key.
-     The PIN holds in this tab until ✕ Exit teacher. Nothing on the Teacher screen is saved or sent, and a
-     student's saved place on this computer is never touched (the old Teacher Access erased it). No Slide Mode:
-     a review has no lesson to put on the board, only scored questions (Marcos 10/30: Slide Mode is the teaching only). */
+  /* ── RETAKE (Teacher PIN) ── */
+  requestRetake(form) {
+    if (!this.studentName || !isTest(form)) return;
+    this.showPinModal(
+      '🔑 Allow a Retake',
+      `${getFirstName(this.studentName)} has finished ${FORM_NAMES[form]}. Enter Teacher PIN to let ${getFirstName(this.studentName)} take it again.`,
+      () => { retakeFor = form; applyFormLocks(this.studentName); }
+    );
+  },
+
+  /* ── 🧑‍🏫 THE TEACHER SCREEN (see TEACHER_KEY) ── */
   promptTeacherReview() {
     if (teacherUnlocked()) { this.openTeacher(); return; }
     this.showPinModal('🧑‍🏫 Teacher', 'Enter the Teacher PIN.', () => {
@@ -870,8 +1280,10 @@ const app = {
 
   _teacherPick() {
     let p = null;
-    try { p = sessionStorage.getItem(TEACHER_PICK_KEY); } catch (e) {}
-    return TEACH_FORMS.includes(p) ? p : TEACH_FORMS[0];
+    try { p = JSON.parse(sessionStorage.getItem(TEACHER_PICK_KEY) || 'null'); } catch (e) {}
+    const form = p && TEACH_PARTS.includes(p.form) ? p.form : 'W';   // the Warm Up first
+    const version = p && p.version >= 1 && p.version <= versionCount(form) ? p.version : 1;
+    return { form, version };
   },
 
   openTeacher() {
@@ -880,56 +1292,178 @@ const app = {
     this.show('teacher-screen');
   },
 
-  teacherPick(form) { this._renderTeacher(form); },
-
-  _renderTeacher(form) {
-    try { sessionStorage.setItem(TEACHER_PICK_KEY, form); } catch (e) {}
-    document.getElementById('t-forms').innerHTML = TEACH_FORMS.map(f =>
-      `<button type="button" class="t-pick${f === form ? ' on' : ''}" aria-pressed="${f === form}" data-id="${f}" onclick="app.teacherPick('${f}')">${formLabel(f)}</button>`).join('');
-    document.getElementById('t-picked').textContent = `${formLabel(form)} · ${window['FORM_' + form].length} questions`;
+  /* A part, a version: one row of buttons each; the picked one is filled in. A new part keeps the version when it has
+     one that high (the Test and the Retake have one). */
+  teacherPick(change) {
+    const t = Object.assign(this._teacherPick(), change);
+    if (!(t.version >= 1 && t.version <= versionCount(t.form))) t.version = 1;
+    this._renderTeacher(t);
   },
 
-  /* 👀 Try it as a student: the guest view (share.js — nothing reaches the sheet, its own storage), started on this form */
+  _renderTeacher(t) {
+    try { sessionStorage.setItem(TEACHER_PICK_KEY, JSON.stringify(t)); } catch (e) {}
+    const btn = (on, label, change, id) =>
+      `<button type="button" class="t-pick${on ? ' on' : ''}" data-id="${id}" aria-pressed="${on}" onclick='app.teacherPick(${JSON.stringify(change)})'>${label}</button>`;
+    document.getElementById('t-parts').innerHTML = TEACH_PARTS
+      .map(f => btn(f === t.form, `${formOpen(f) ? '' : '🔒 '}${FORM_NAMES[f]}`, { form: f }, f)).join('');
+    const count = versionCount(t.form);
+    document.getElementById('t-version-row').classList.toggle('hidden', count < 2);
+    document.getElementById('t-versions').innerHTML = Array.from({ length: count }, (_, i) => i + 1)
+      .map(v => btn(v === t.version, `Version ${v}`, { version: v }, v)).join('');
+    document.getElementById('t-picked').textContent =
+      `${this._teachLabel(t.form, t.version)} · ${formOpen(t.form) ? 'open to students' : '🔒 closed to students'}`;
+  },
+
+  _teachLabel(form, version) {
+    return `${FORM_NAMES[form]}${versionCount(form) > 1 ? ' · Version ' + version : ''}`;
+  },
+
+  _teachBank(t) {
+    const V = window['FORM_' + t.form + '_V'];
+    return t.version > 1 && Array.isArray(V) && V[t.version - 1] ? V[t.version - 1] : window['FORM_' + t.form];
+  },
+
+  /* 👀 Try it as a student: the guest view, started on this part and version */
   teacherTry() {
-    location.href = `${location.pathname}${window.SHARE_LINK}&teach=${this._teacherPick()}`;
+    const t = this._teacherPick();
+    location.href = `${location.pathname}${window.SHARE_LINK}&teach=${t.form}.${t.version}`;
   },
 
-  /* ✅ Answer key: every question of the form in the form's own order (a student gets them mixed), the right answer
-     marked ✅ — a choice, each row of a True/False grid, the < > = sign — and why */
+  /* 🖥️ SLIDE MODE (Marcos 10/30: "This would be good if a kid has a question and i can call them up to my desk or the
+     board to answer a question and have the actual lesson to refer to"): the TEACHING only — data/slides.js, worked
+     examples whose numbers are on no question (tools/difficulty.js checks). The set-up picture first, one step per
+     tap, the worked picture with the last step. Never a scored question. Nothing is saved or sent. */
+  teacherSlides() {
+    const list = window.SLIDES || [];
+    if (!list.length) return;
+    this._slides = { list, at: 0, step: 0 };
+    this.show('slide-screen');
+    document.body.classList.add('slides-active');
+    const jump = document.getElementById('sl-jump');
+    jump.innerHTML = '';
+    list.forEach((sl, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = `${i + 1}. ${sl.title}`; jump.appendChild(o); });
+    this._renderSlide();
+  },
+
+  _renderSlide() {
+    const S = this._slides, sl = S.list[S.at];
+    stopActiveSpeech();
+    const done = S.step >= sl.steps.length;
+    const pic = done ? sl.pic : sl.setup;
+    document.getElementById('sl-count').textContent = `Slide ${S.at + 1} of ${S.list.length}`;
+    document.getElementById('sl-jump').value = String(S.at);
+    document.getElementById('sl-body').innerHTML =
+      `<p class="sl-where">👀 Worked example ${S.at + 1} of ${S.list.length}</p><h2 class="sl-h">${formatMathText(sl.title)}</h2>` +
+      (pic ? `<div class="sl-pic">${M2V.explainHTML(pic)}</div>` : '') +
+      `<ol class="sl-steps">${sl.steps.slice(0, S.step).map((l, i) =>
+        `<li class="sl-line${i === S.step - 1 ? ' sl-new' : ''}${done && i === sl.steps.length - 1 ? ' sl-ans' : ''}">${formatMathText(l)}</li>`).join('')}</ol>`;
+    const last = S.at + 1 >= S.list.length;
+    const next = document.getElementById('sl-next');
+    next.disabled = done && last;
+    next.textContent = !done ? (S.step === 0 ? '🪜 First step' : S.step === sl.steps.length - 1 ? '✅ Last step' : '🪜 Next step') : last ? '🏁 Last slide' : 'Next slide ▶';
+    document.getElementById('sl-back').disabled = S.at === 0 && S.step === 0;
+    document.getElementById('sl-prev').disabled = S.at === 0;
+    document.getElementById('sl-fwd').disabled = last;
+    const newest = document.querySelector('#sl-body .sl-new');
+    if (newest) newest.scrollIntoView({ block: 'nearest' }); else window.scrollTo(0, 0);
+  },
+
+  slideNext() {
+    const S = this._slides;
+    if (!S) return;
+    if (S.step < S.list[S.at].steps.length) { S.step += 1; this._renderSlide(); return; }
+    if (S.at + 1 >= S.list.length) return;
+    S.at += 1; S.step = 0;
+    this._renderSlide();
+  },
+
+  /* Back takes away the last step; at a slide's start it goes to the slide before, all its steps shown */
+  slideBack() {
+    const S = this._slides;
+    if (!S) return;
+    if (S.step > 0) { S.step -= 1; this._renderSlide(); return; }
+    if (S.at === 0) return;
+    S.at -= 1; S.step = S.list[S.at].steps.length;
+    this._renderSlide();
+  },
+
+  slideGo(i) {
+    const S = this._slides;
+    if (!S || !(i >= 0 && i < S.list.length)) return;
+    S.at = i; S.step = 0;
+    this._renderSlide();
+  },
+
+  exitSlides() {
+    stopActiveSpeech();
+    this._slides = null;
+    document.getElementById('sl-body').innerHTML = '';
+    document.body.classList.remove('slides-active');
+    this.openTeacher();
+  },
+
+  /* ✅ Answer key: every scored question of the picked part and version, in the order a child gets them (the real
+     FIAB's), the picture, the right answer ✅ — a choice (A–D: the choices never move), a typed number, a digit (every
+     digit that works), a symbol, each table row's answer — and every why: what a wrong choice or a named mistake hears,
+     each row's why, and the explanation with the worked picture. */
   teacherKey() {
-    const form = this._teacherPick();
-    const items = window['FORM_' + form];
-    document.getElementById('key-title').textContent = `✅ Answer key · ${formLabel(form)}`;
-    document.getElementById('key-body').innerHTML =
-      `<div class="key-print-head"><h1>SBAC Practice: Place Value Answer Key — ${formLabel(form)}</h1>` +
-      `<p>${items.length} questions · the right answer is marked ✅</p></div>` +
-      items.map((q, k) => `<div class="key-q"><p class="key-where">${q.id} · Question ${k + 1} of ${items.length}</p>` +
-        `<p class="key-ask">${formatMathText(q.q)}</p>${this._keyAnswerHTML(q)}` +
-        (q.explanation ? `<div class="key-why"><strong>Why:</strong> ${formatMathText(q.explanation)}</div>` : '') + '</div>').join('');
+    const t = this._teacherPick();
+    const qs = this._teachBank(t).filter(isScored);
+    // a table's why is its rows' (each row says its own); every other kind ends with the explanation
+    const why = q => (q.explanation && !(qType(q) === 'grid' && q.rows.every(r => r.why))) || q.explain
+      ? `<div class="key-why">${q.explanation && !(qType(q) === 'grid' && q.rows.every(r => r.why)) ? `<b>Why:</b> ${formatMathText(q.explanation)}` : ''}${q.explain ? M2V.explainHTML(q.explain) : ''}</div>` : '';
+    // the paper's own title (Marcos 11/4: "every print version should have a title"): Print hides the bar above,
+    // so the printout says which site, part and version it is
+    const html = [`<div class="key-print-head"><h1>SBAC Practice: Place Value &amp; Multidigit Whole Numbers · Answer Key — ${this._teachLabel(t.form, t.version)}</h1>` +
+      `<p>Smarter Balanced FIAB Practice · 4.NBT.1–4.NBT.3 · Mr. O's 4th Grade · ${qs.length} questions</p></div>`,
+      `<p class="key-note">The questions and the choices are in the order every child sees them, the real test's order. The right answer has a ✅. Under a wrong choice or a named mistake: what the student hears after picking it.</p>`];
+    qs.forEach((q, i) => {
+      const pic = q.pic && !q.explain ? `<div class="key-pic">${M2V.picHTML(q.pic)}</div>` : '';   // the worked picture under Why shows the same model
+      const skill = skillOf(q.id) ? ` · ${skillOf(q.id)}` : '';
+      const kind = ` · ${kindName(q)}`;
+      html.push(`<div class="key-q" data-type="${qType(q)}"><p class="key-where">Question ${i + 1} · ${q.id}${kind}${skill}</p>` +
+        `<p class="key-ask">${formatMathText(q.q)}</p>${pic}${this._keyAnswerHTML(q)}${why(q)}</div>`);
+    });
+    document.getElementById('key-title').textContent = `✅ Answer key · ${this._teachLabel(t.form, t.version)}`;
+    document.getElementById('key-body').innerHTML = html.join('');
     this.show('key-screen');
+    window.scrollTo(0, 0);
   },
 
+  /* The right answer, by kind of question, and what each named mistake hears */
   _keyAnswerHTML(q) {
-    const mark = right => right ? ' ✅' : '';
-    if (q.type === 'grid') {
-      return `<table class="key-grid"><tr><th></th>${q.cols.map(c => `<th>${c}</th>`).join('')}</tr>` +
-        q.rows.map(r => `<tr><td>${formatMathText(r.text)}</td>${q.cols.map(c =>
-          `<td class="${c === r.answer ? 'key-right' : ''}">${c === r.answer ? '✅ ' + c : ''}</td>`).join('')}</tr>`).join('') + '</table>';
+    const type = qType(q);
+    if (type === 'entry') {
+      const also = isSymbol(q) ? [] : (q.accept || []).filter(a => a !== String(q.answer).replace(/[,\s$]/g, ''));
+      const slips = Object.entries(q.slips || {});
+      return `<p class="key-entry key-right">Answer: ${formatMathText(q.answer)} ✅` +
+        `${q.digit ? ' <span class="key-small">(a one-digit box)</span>' : isSymbol(q) ? ' <span class="key-small">(a symbol: &lt;, = or &gt;)</span>' : ''}</p>` +
+        (also.length && !q.digit ? `<p class="key-small">Also accepted: ${also.map(formatMathText).join(', ')}</p>` : '') +
+        (q.accept && q.accept.length > 1 && q.digit ? `<p class="key-small">Any of: ${q.accept.map(formatMathText).join(', ')}</p>` : '') +
+        (slips.length ? `<ul class="key-slips">${slips.map(([v, sl]) =>
+          `<li><span class="key-typed">Typed ${formatMathText(v)}:</span> <span class="key-row-why">${formatMathText(sl.say)}</span></li>`).join('')}</ul>` : '');
     }
-    const choices = q.type === 'symbol' ? SYMBOL_CHOICES.map(s => s.s)
-      : q.type === 'entry' ? [q.answer] : q.choices;
-    const shown = c => q.type === 'symbol' ? `${c.replace('<', '&lt;').replace('>', '&gt;')} ${SYMBOL_CHOICES.find(s => s.s === c).word}` : formatMathText(c);
-    return `<ul class="key-choices">${choices.map(c =>
-      `<li class="${c === q.answer ? 'key-right' : ''}">${shown(c)}${mark(c === q.answer)}</li>`).join('')}</ul>`;
-  },
-
-  printKey() {
-    document.body.classList.add('key-printing');
-    window.print();
-    document.body.classList.remove('key-printing');
+    if (type === 'grid') {
+      const cols = gridCols(q);
+      return `<table class="key-grid"><tr><th></th>${cols.map(c => `<th>${formatMathText(c)}</th>`).join('')}</tr>` +
+        q.rows.map((r, k) => `<tr><td><span class="key-row-n">${k + 1}.</span> ${formatMathText(r.text)}` +
+          `${r.why ? `<div class="key-row-why">${formatMathText(r.why)}</div>` : ''}</td>` +
+          cols.map(c => `<td class="${c === r.answer ? 'key-right' : ''}">${c === r.answer ? '✅ ' + formatMathText(c) : ''}</td>`).join('') +
+          '</tr>').join('') + '</table>';
+    }
+    if (type === 'ms') {
+      return `<ul class="key-ms">${q.options.map(o =>
+        `<li class="${o.right ? 'key-right' : 'key-wrong'}"><span class="key-mark">${o.right ? '✅ true' : '✗ not true'}</span> ` +
+        `${formatMathText(o.text)}${o.why ? `<div class="key-row-why">${formatMathText(o.why)}</div>` : ''}</li>`).join('')}</ul>`;
+    }
+    // A–D only where a child sees that order (fixedOrder: every choice here); a wrong choice with what it hears
+    return `<ul class="key-choices${q.fixedOrder ? ' key-lettered' : ''}">${q.choices.map((c, k) =>
+      `<li class="${c === q.answer ? 'key-right' : ''}">${q.fixedOrder ? `<strong class="key-letter">${'ABCDEF'[k]}.</strong> ` : ''}${formatMathText(c)}${c === q.answer ? ' ✅' : ''}` +
+      `${c !== q.answer && q.slips && q.slips[c] ? `<div class="key-row-why">${formatMathText(q.slips[c].say)}</div>` : ''}</li>`).join('')}</ul>`;
   },
 
   backToTeacher() {
+    stopActiveSpeech();
     if (TEACH) { location.href = `${location.pathname}${window.SHARE_TEACHER ? window.SHARE_LINK : ''}#teacher`; return; }   // a teacher/admin guest keeps the guest link
     this.openTeacher();
   },
@@ -940,69 +1474,74 @@ const app = {
     this.exitReviewMode();
   },
 
-  /* A Try-it link: signed in as the guest (the guest's form menu behind it), one tap to start (the tap also lets
-     the device speak) */
+  /* A Try-it link: signed in as the guest, one tap to start (the tap also lets the device speak) */
   _teachReady() {
-    if (!TEACH) return;
+    const t = TEACH;
+    if (!(t.version >= 1 && t.version <= versionCount(t.form))) return;
     this._shareSignIn();
+    document.getElementById('student-login-panel').classList.add('hidden');
+    document.getElementById('welcome-panel').classList.add('hidden');
     document.getElementById('teach-bar').classList.remove('hidden');
     document.body.classList.add('teach-on');
-    document.getElementById('welcome-panel').classList.add('hidden');
-    document.getElementById('student-login-panel').classList.add('hidden');
-    document.getElementById('teach-what').textContent = `${formLabel(TEACH)} · SBAC Practice: Place Value`;
+    document.getElementById('teach-what').textContent = this._teachLabel(t.form, t.version);
     document.getElementById('teach-ready').classList.remove('hidden');
   },
 
   teachStart() {
     document.getElementById('teach-ready').classList.add('hidden');
-    this.startSession(TEACH);
+    this._teachVersion = TEACH.version;
+    this.startSession(TEACH.form);
   },
 
-  /* ⏩ Skip the wait: opens what a student is waiting on right now — the 12 s read lock on the answers, the 8 s
-     pause before Next, the score screen's lock. Stopping the voice also lets next-waits.js go. */
+  /* ⏩ Skip the wait: opens what a student is waiting on right now — the read time before the choices, the Listen on a
+     worked example or after a miss, the pause before Next, the score screen's lock. Each opens the way waiting it out or
+     hearing it to the end does. */
   teacherSkipWait() {
     stopActiveSpeech();
-    if (this.readInterval) {
-      clearInterval(this.readInterval);
-      this.readInterval = null;
-      document.getElementById('reading-timer-bar').classList.add('hidden');
-      answerControls().forEach(b => lockControl(b, false));
-      if (!this.questionLocked) document.getElementById('confirm-btn').classList.remove('hidden');
-    }
+    if (typeof this._readOpen === 'function') this._readOpen();
+    if (typeof this._gateOpen === 'function') this._gateOpen();
     if (this.nextInterval) {
       clearInterval(this.nextInterval);
       this.nextInterval = null;
       document.getElementById('next-timer-bar').classList.add('hidden');
-      document.getElementById('next-btn').classList.remove('hidden');
+      this.soakDone = true;
     }
-    if (this._scoreUnlock) this._scoreUnlock();
+    if (this.questionLocked && !document.getElementById('quiz-screen').classList.contains('hidden')) this._maybeShowNext();
+    if (typeof this._scoreUnlock === 'function') this._scoreUnlock();
   },
 
-  /* Go anywhere in the run (Marcos 10/28: "teacher mode should be able to go anywhere" · arrows beside the menu):
-     the questions in the order this run asks them, each with its id from the answer key. A question skipped is not
-     scored; the end screen counts only what was answered. */
+  /* Go anywhere in the run (◀ menu ▶). A question skipped is not scored. */
+  _teachList() {
+    const kind = q => (qType(q) === 'mc' ? '' : ' · ' + kindName(q));
+    const tag = q => q.kind === 'watch' ? '👀 Watch' : q.kind === 'step' ? '🪜 Step' : `✏️ Question ${q.id}${kind(q)}`;
+    return (this.currentBank || []).map((q, i) => ({ i, label: `${i + 1}. ${tag(q)}${q.title ? ': ' + q.title : ''}` }));
+  },
+
   _teachSync() {
-    const bank = this.currentBank || [];
+    const list = this._teachList();
     const jump = document.getElementById('teach-jump');
     document.getElementById('teach-bar').classList.add('started');
-    if (jump.options.length !== bank.length) jump.innerHTML = bank.map((q, k) =>
-      `<option value="${k}">❓ Question ${k + 1} of ${bank.length} · ${q.id}</option>`).join('');
+    if (jump.options.length !== list.length) {
+      jump.innerHTML = '';
+      list.forEach((it, k) => { const o = document.createElement('option'); o.value = String(k); o.textContent = it.label; jump.appendChild(o); });
+    }
     jump.value = String(this.currentIndex);
     document.getElementById('teach-prev').disabled = this.currentIndex <= 0;
-    document.getElementById('teach-next').disabled = this.currentIndex >= bank.length - 1;
+    document.getElementById('teach-next').disabled = this.currentIndex >= list.length - 1;
   },
 
   teachGo(k) {
-    if (!this.currentBank || !this.currentBank[k]) return;
+    if (!(k >= 0 && k < (this.currentBank || []).length)) return;
     stopActiveSpeech();
-    if (this.readInterval) { clearInterval(this.readInterval); this.readInterval = null; }
     if (this.nextInterval) { clearInterval(this.nextInterval); this.nextInterval = null; }
+    if (this.readInterval) { clearInterval(this.readInterval); this.readInterval = null; }
     if (document.getElementById('quiz-screen').classList.contains('hidden')) this.show('quiz-screen');
+    this.twin = null;
     this.currentIndex = k;
     this.renderQuestion();
   },
 
-  teachStep(d) { this.teachGo(Math.min(this.currentIndex, (this.currentBank || []).length) + d); },
+  teachStep(d) { this.teachGo(this.currentIndex + d); },
 
   exitReviewMode() {
     reviewMode    = false;
@@ -1015,30 +1554,61 @@ const app = {
     document.getElementById('student-login-panel').classList.add('hidden');
   },
 
+  /* The question on screen: the "try one like it" twin while one is up, else the form's own question */
+  currentQ() {
+    return this.twin || (this.currentBank && this.currentBank[this.currentIndex]) || null;
+  },
+
+  /* TRY ONE LIKE IT — after a miss in the Practice, line up the same kind of question with new numbers (FORM_X: its
+     id is the Practice id with X for P). Its choices / options shuffled like any question's. Not in the teacher's auto-run. */
+  _offerTwin() {
+    const bank = window['FORM_' + TWINS[this.currentForm]];
+    const orig = this.currentBank[this.currentIndex];
+    if (!this.lastMissed || !bank || !orig || reviewAutoRun) return false;
+    const t = bank.find(x => x.id.slice(1) === orig.id.slice(1));
+    if (!t) return false;
+    this.twin = { ...shuffleQ(t), twinOf: orig.id };
+    this.lastMissed = false;
+    return true;
+  },
+
+  /* The teacher's auto-run: the right answer, for every kind of question */
   _autoAnswer() {
-    const q = this.currentBank[this.currentIndex];
-    if (q.type === 'grid') {
-      q.rows.forEach((r, i) => {
-        const cell = document.querySelector(`.grid-cell[data-row="${i}"][data-val="${r.answer}"]`);
-        if (cell) this._selectGridCell(i, r.answer, cell);
-      });
-    } else if (q.type === 'entry') {
+    const q = this.currentQ();
+    const type = qType(q);
+    if (type === 'entry') {
       const input = document.getElementById('entry-input');
-      if (input) input.value = q.answer;
+      if (input) { input.value = String((q.accept && q.accept[0]) || q.answer); this._syncSymbols(); this._syncConfirm(); }
+    } else if (type === 'grid') {
+      q.rows.forEach((r, i) => {
+        const cell = document.querySelector(`#answers .grid-cell[data-row="${i}"][data-val="${r.answer}"]`);
+        if (cell) this._pickRow(i, r.answer, cell);
+      });
+    } else if (type === 'ms') {
+      document.querySelectorAll('#answers .ms-option').forEach(btn => {
+        const o = q.options[Number(btn.dataset.i)];
+        if (o && o.right && !btn.classList.contains('selected')) this._toggleOption(btn);
+      });
     } else {
-      document.querySelectorAll('.answer-btn').forEach(btn => {
-        if (btn.dataset.answer === q.answer) {
-          this._selectChoice(q.answer, btn);
-        }
+      document.querySelectorAll('#answers .answer-btn').forEach(btn => {
+        if (btn.dataset.answer === q.answer) this._selectChoice(q.answer, btn);
       });
     }
     setTimeout(() => this.confirmAnswer(), 600);
   },
 
-  /* ── START SESSION ── */
-  startSession(form) {
+  /* ── START SESSION ── opts.retake = a test taken again with the Teacher PIN: the same form, a new session id */
+  startSession(form, opts = {}) {
+    this.events = []; this.startedAt = new Date().toISOString();
+    this.finishedAt = '';
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(PVFIAB_SESSION_ID_KEY);
+    localStorage.removeItem(RNDQ_SESSION_ID_KEY);
+    this.isRetake = !!opts.retake && isTest(form);
+    if (this.isRetake) {
+      // the first try's rows on the sheet keep their own id; the retake's partial rows must not land on them
+      SESSION_ID = newSessionId();
+      localStorage.setItem(RNDQ_SESSION_ID_KEY, SESSION_ID);
+    }
     tabSwitchCount     = 0;
     const warnBanner = document.getElementById('tab-warning-banner');
     if (warnBanner) warnBanner.classList.add('hidden');
@@ -1048,27 +1618,24 @@ const app = {
     this.missedQuestions = [];
     this.currentIndex  = 0;
     this.questionLocked = false;   // a finished form leaves it set
+    this.twin          = null;
+    this.lastMissed    = false;
     this.timerSeconds  = 0;
-    // Fixed up front so the progress row and the final row share one
-    // sessionId — the Apps Script then overwrites the progress row
-    // instead of leaving it behind as a second row.
-    this.events        = [];
-    this.startedAt     = new Date().toISOString();
-    this.finishedAt    = '';
-    this.currentAttemptNum = reviewMode ? 1 :
-      JSON.parse(localStorage.getItem(SCORES_KEY) || '[]')
-        .filter(s => s.name === this.studentName && s.form === form && s.done).length + 1;
 
-    const rawBank = [...window['FORM_' + form]];
+    // NEW NUMBERS ON A RETRY (Marcos 10/16: "I don't want kids passing just because they remember the answers").
+    // FORM_X_V holds the takes (data/form_w.js, form_r.js: 2 each): try 1 → take 1, try 2 → take 2, then they alternate.
+    // "Try" = finished tries on this device. Same ids and kinds of question in every version, so the dashboard still
+    // compares them question by question; the version rides in the start event. The tests have one version.
+    const versions = window['FORM_' + form + '_V'];
+    const triesDone = (reviewMode || SHARE_MODE) ? 0 : (getFormAttempts(this.studentName)[form] || 0);
+    this.version = Array.isArray(versions) && versions.length ? triesDone % versions.length : 0;
+    if (this._teachVersion) { this.version = Math.min(this._teachVersion, versionCount(form)) - 1; this._teachVersion = null; }   // 👀 Try it
+    const rawBank = [...(this.version ? versions[this.version] : window['FORM_' + form])];
 
-    const shuffleQ = q => {
-      // Grids, typed entry and the < > = pad keep their fixed order.
-      if (q.type) return { ...q };
-      const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
-      return { ...q, choices: shuffled };
-    };
+    // each child's own copy: multiple choice here is fixedOrder (the real test's number order), so nothing moves
     this.currentBank = rawBank.map(shuffleQ);
-    shuffle(this.currentBank);
+    // Every part keeps the real FIAB's order (spots 1–13), the tests too (keepsOrder)
+    if (!keepsOrder(form)) shuffle(this.currentBank);
 
     const banner = document.getElementById('review-mode-banner');
     if (banner) {
@@ -1080,9 +1647,10 @@ const app = {
     }
 
     this.show('quiz-screen');
-    logEvent('start', { form: form });
+    logEvent('start', Object.assign({ v: this.version + 1 }, this.isRetake ? { retake: true } : {}));
     this.startTimer();
     this.renderQuestion();
+    submitScorePartial();   // on the dashboard as In Progress the moment a student starts (Marcos 11/5)
   },
 
   /* ── RESUME ── */
@@ -1094,8 +1662,9 @@ const app = {
       const data = JSON.parse(saved);
       if (this.studentName && data.studentName === this.studentName) {
         rc.classList.remove('hidden');
+        markSchoolResume();   // a test outside the school day: Resume shut
         document.getElementById('resume-detail').textContent =
-          `Form ${data.currentForm} — Q${data.currentIndex + 1} of ${data.currentBank.length}`;
+          `${FORM_NAMES[data.currentForm] || 'Test'}${data.retake ? ' (Retake)' : ''} — Q${Math.min(data.currentIndex + 1, data.currentBank.length)} of ${data.currentBank.length}`;
         if (formSelect) formSelect.classList.add('hidden');
       } else {
         rc.classList.add('hidden');
@@ -1110,6 +1679,7 @@ const app = {
   resumeSession() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) return;
+    if (schoolOnly(saved.currentForm)) { markSchoolResume(); return; }   // a test started at school is finished at school
     this.studentName    = saved.studentName;
     this.currentForm    = saved.currentForm;
     this.currentBank    = saved.currentBank;
@@ -1118,15 +1688,18 @@ const app = {
     this.streak         = saved.streak || 0;
     this.missedQuestions = saved.missedQuestions || [];
     this.timerSeconds   = saved.timerSeconds || 0;
-    this.currentAttemptNum = saved.currentAttemptNum || 1;
-    this.events         = saved.events || [];
-    this.startedAt      = saved.startedAt || new Date().toISOString();
+    this.events = saved.events || [];
+    this.startedAt = saved.startedAt || new Date().toISOString();
+    this.version = saved.version || 0;           // the saved questions are already that version's
+    this.isRetake = !!saved.retake && isTest(saved.currentForm);
+    this.twin = null; this.lastMissed = false;   // a twin is a bonus question — it is not carried across a restart
     logEvent('resume');
     this.show('quiz-screen');
     this.startTimer();
     // Saved right after answering the last question → nothing left to ask
     if (this.currentIndex >= this.currentBank.length) { this._finishSession(); return; }
     this.renderQuestion();
+    if (!this.currentIndex) submitScorePartial();   // a student who comes back shows up again right away (later items send their own)
   },
 
   saveProgress() {
@@ -1134,14 +1707,15 @@ const app = {
       studentName:     this.studentName,
       currentForm:     this.currentForm,
       currentBank:     this.currentBank,
-      currentIndex:    this.questionLocked ? this.currentIndex + 1 : this.currentIndex, // answered → resume at the next one
+      currentIndex:    (this.questionLocked || this.twin) ? this.currentIndex + 1 : this.currentIndex, // answered (or on its twin) → resume at the next one
       score:           this.score,
       streak:          this.streak,
       missedQuestions: this.missedQuestions,
       timerSeconds:    this.timerSeconds,
-      currentAttemptNum: this.currentAttemptNum,
-      events:          this.events,
-      startedAt:       this.startedAt
+      events: this.events,
+      startedAt: this.startedAt,
+      version:   this.version || 0,
+      retake:    !!this.isRetake
     }));
   },
 
@@ -1220,7 +1794,8 @@ const app = {
     }, 1000);
   },
 
-  /* ── READING LOCK TIMER (12s) ── */
+  /* ── READING LOCK TIMER (12s) ── every answer control (choices, True/False buttons, select-all options, the number
+     box) is locked while the student reads; then they open, and Check shows once the answer is complete */
   startReadTimer() {
     if (this.readInterval) { clearInterval(this.readInterval); this.readInterval = null; }
     const bar   = document.getElementById('reading-timer-bar');
@@ -1230,37 +1805,64 @@ const app = {
     if (reviewMode) {
       bar.classList.add('hidden');
       answerControls().forEach(b => lockControl(b, false));
+      this.answersOpen = true;
       setTimeout(() => this._autoAnswer(), 300);
       return;
     }
 
+    const secs = this.readSecs || READ_SECS;
     bar.classList.remove('hidden');
-    count.textContent = READ_SECS;
+    count.textContent = secs;
 
     // Single CSS transition — truly smooth over full duration
     fill.style.transition = 'none';
     fill.style.width = '100%';
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      fill.style.transition = `width ${READ_SECS}s linear`;
+      fill.style.transition = `width ${secs}s linear`;
       fill.style.width = '0%';
     }));
 
+    this.answersOpen = false;
     answerControls().forEach(b => lockControl(b, true));
+    this._syncConfirm();
 
-    let remaining = READ_SECS;
+    let remaining = secs;
+    const open = () => {
+      clearInterval(this.readInterval);
+      this.readInterval = null;
+      this._readOpen = null;
+      bar.classList.add('hidden');
+      if (this.questionLocked) return;
+      this.answersOpen = true;
+      answerControls().forEach(b => lockControl(b, false));
+      this._syncConfirm();
+      // the number box takes the keyboard (no scroll: the question stays where it is)
+      const entry = document.getElementById('entry-input');
+      if (entry) { try { entry.focus({ preventScroll: true }); } catch (e) { entry.focus(); } }
+    };
     this.readInterval = setInterval(() => {
       remaining--;
       count.textContent = remaining;
-      if (remaining <= 0) {
-        clearInterval(this.readInterval);
-        this.readInterval = null;
-        bar.classList.add('hidden');
-        answerControls().forEach(b => lockControl(b, false));
-        const entry = document.getElementById('entry-input');
-        if (entry) entry.focus();
-        document.getElementById('confirm-btn').classList.remove('hidden');
-      }
+      if (remaining <= 0) open();
     }, 1000);
+    this._readOpen = open;   // 🧑‍🏫 ⏩ Skip the wait
+  },
+
+  /* Is the answer on screen complete? A choice picked · every True/False row picked · at least one option picked ·
+     a value typed. Check shows only then (and only once the read lock is over). */
+  _answerComplete() {
+    const q = this.currentQ();
+    if (!q || q.kind === 'watch') return false;
+    const type = qType(q);
+    if (type === 'grid') return Array.isArray(this.gridPicks) && this.gridPicks.length > 0 && this.gridPicks.every(v => v != null);
+    if (type === 'ms') return Array.isArray(this.msPicks) && this.msPicks.length > 0;
+    if (type === 'entry') { const el = document.getElementById('entry-input'); return !!el && el.value.trim() !== ''; }
+    return this.selectedAnswer != null;
+  },
+  _syncConfirm() {
+    const btn = document.getElementById('confirm-btn');
+    if (!btn) return;
+    btn.classList.toggle('hidden', !(this.answersOpen && !this.questionLocked && this._answerComplete()));
   },
 
   /* ── NEXT SOAK TIMER (8s) ── */
@@ -1280,18 +1882,19 @@ const app = {
       return;
     }
 
+    const secs = this.nextSecs || NEXT_SECS;
     bar.classList.remove('hidden');
-    count.textContent = NEXT_SECS;
+    count.textContent = secs;
 
     // Single CSS transition — truly smooth over full duration
     fill.style.transition = 'none';
     fill.style.width = '100%';
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      fill.style.transition = `width ${NEXT_SECS}s linear`;
+      fill.style.transition = `width ${secs}s linear`;
       fill.style.width = '0%';
     }));
 
-    let remaining = NEXT_SECS;
+    let remaining = secs;
     this.nextInterval = setInterval(() => {
       remaining--;
       count.textContent = remaining;
@@ -1299,28 +1902,60 @@ const app = {
         clearInterval(this.nextInterval);
         this.nextInterval = null;
         bar.classList.add('hidden');
-        document.getElementById('next-btn').classList.remove('hidden');
+        this.soakDone = true;
+        this._maybeShowNext();
       }
     }, 1000);
   },
 
   /* ── RENDER QUESTION ── */
   renderQuestion() {
-    const q     = this.currentBank[this.currentIndex];
+    if (TEACH) this._teachSync();   // 👀 Try it as a student: the bar's menu follows the run
+    this._readOpen = null; this._gateOpen = null;
+    if (window.MM4Video) MM4Video.close();   // 🎬 a video belongs to its question: going on stops it
+    document.getElementById('question-text').classList.remove('vid-wait');
+    setPartBanner(this.currentForm);
+    const q     = this.currentQ();
     const total = this.currentBank.length;
 
-    document.getElementById('progress-text').textContent = `Question ${this.currentIndex + 1} of ${total}`;
+    // a Warm Up with lesson items (👀 Watch, 🪜 Step: none yet) names each item; else "Question 3 of 13"
+    const lessonItems = this.currentBank.some(x => x && x.kind);
+    document.getElementById('progress-text').textContent = isWarmUp(this.currentForm) && lessonItems
+      ? `${q.kind === 'watch' ? '👀 Watch' : q.kind === 'step' ? '🪜 Step by step' : '✏️ Your turn'} · ${this.currentIndex + 1} of ${total}`
+      : `Question ${this.currentIndex + 1} of ${total}`;
+    this.readSecs = q.kind === 'step' ? STEP_READ_SECS : READ_SECS;
+    this.nextSecs = q.kind === 'step' ? STEP_NEXT_SECS : NEXT_SECS;
+    // The dashboard hears from a student at every item, the Warm Up's worked examples included (Marcos 11/5: "people that
+    // have started arent showing" — a Warm Up kid sent nothing until item 6, ~10 minutes in; then "i should know what
+    // question they are on"). Item 1 is sent by startSession / resume.
+    if (!this.twin && this.currentIndex > 0) submitScorePartial();
+    if (q.kind === 'watch') { this._renderWatch(q, total); return; }
+    document.getElementById('speak-q-btn').classList.remove('hidden');
+    // "Try one like it" strip: shown only while a twin question is up
+    const twinNote = document.getElementById('twin-note');
+    if (twinNote) twinNote.classList.toggle('hidden', !this.twin);
     document.getElementById('score-text').textContent    = `${getFirstName(this.studentName)} · ${this.score}`;
     document.getElementById('progress-fill').style.width = `${(this.currentIndex / total) * 100}%`;
-    if (TEACH) this._teachSync();   // the teacher's ◀ menu ▶ on a Try-it run
 
     this._renderStreak();
 
     // Question text
     const qtEl = document.getElementById('question-text');
     let qHTML = formatMathText(q.q);
-    if (q.hint) qHTML += `<div style="font-size:0.85rem;color:#666;background:#f0f0f0;border-radius:8px;padding:6px 10px;margin-top:8px;">💡 Hint: ${q.hint}</div>`;
+    // The Warm Up: the 💡 reminder open, and it reads itself (below). The Review and the tests: none at all.
+    const hasReminder = !!q.hint && reminders(this.currentForm);
+    const sayHint = hasReminder && autoHint(this.currentForm) && !reviewMode;
+    this.hintShown = sayHint;
+    if (hasReminder) qHTML += hintBoxHTML(q.hint, sayHint);
     qtEl.innerHTML = qHTML;
+    // The picture lives outside #question-text, so speakQuestion's
+    // word-wrapping never touches it
+    document.getElementById('q-visual').innerHTML = M2V.picHTML(q.pic);
+    // Word help buttons (not on the tests; the teacher's look at a test shows none either)
+    this.mustHear = false;   // set after a miss on a part that teaches (see _armListen)
+    this.soakDone = false;
+    this.wordOpen = null;
+    this._renderWords();
 
     // Reset feedback / buttons
     const fb = document.getElementById('feedback');
@@ -1332,211 +1967,329 @@ const app = {
     document.getElementById('next-btn').classList.add('hidden');
     document.getElementById('next-timer-bar').classList.add('hidden');
 
-    // Build the answer area — MC, grid, typed entry or symbol pad
+    // Build the answer area: multiple choice, a True/False table, select all, or a number box (tools/SCHEMA.md)
     this.selectedAnswer  = null;
-    this.gridSelections  = null;
+    this.gridPicks       = null;
+    this.msPicks         = null;
     this.questionLocked  = false;
+    this.answersOpen     = false;
     const wrap = document.getElementById('answers');
     wrap.innerHTML = '';
-    wrap.className = 'options-grid';
+    const type = qType(q);
+    wrap.className = 'options-grid' + (type === 'mc' ? '' : ` ${type}-item`);
+    wrap.setAttribute('role', type === 'mc' ? 'radiogroup' : 'group');
+    wrap.setAttribute('aria-label', { mc: 'Answer choices', grid: `${gridCols(q)[0]} or ${gridCols(q)[1].toLowerCase()}, one pick in each row`, ms: 'Pick every true one', entry: isSymbol(q) ? 'Pick a symbol' : 'Type your answer' }[type]);
+    if (type === 'grid') this._renderGrid(q, wrap);
+    else if (type === 'ms') this._renderMulti(q, wrap);
+    else if (type === 'entry') this._renderEntry(q, wrap);
+    else this._renderChoices(q, wrap);
 
-    if (q.type === 'grid')       this._renderGrid(q, wrap);
-    else if (q.type === 'entry') this._renderEntry(q, wrap);
-    else if (q.type === 'symbol')this._renderSymbol(q, wrap);
-    else                         this._renderChoices(q, wrap);
-
-    if (this.currentIndex > 0 && this.currentIndex % 5 === 0) submitScorePartial();
     this.saveProgress();
     this.startReadTimer();
+    if (sayHint) {
+      const shownQ = q;
+      setTimeout(() => {
+        const hb = document.querySelector('#question-text .hint-speak-btn');
+        if (hb && this.currentQ() === shownQ && !this.questionLocked && !activeSpeakBtn) speakHint(hb);
+      }, 400);
+    }
   },
 
-  /* ── MULTIPLE CHOICE (unchanged from the Module 1 engine) ── */
+  /* ── MULTIPLE CHOICE (Module 4's, unchanged) ── */
   _renderChoices(q, wrap) {
     q.choices.forEach((text, i) => {
       const row = document.createElement('div');
       row.className = 'answer-row';
-
-      const speakBtn = document.createElement('button');
-      speakBtn.className = 'choice-speak-btn';
-      speakBtn.textContent = '🔊';
-      speakBtn.title = 'Read this choice aloud';
-      speakBtn.onclick = e => {
-        e.stopPropagation();
-        if (activeSpeakBtn === speakBtn) { stopActiveSpeech(); return; }
-        stopActiveSpeech();
-
-        // Wrap choice words in spans on first speak for word-by-word highlighting
-        if (!btn.querySelector('.wrd')) {
-          const parts = text.split(/(\s+)/);
-          let choiceHTML = `<strong>${['A','B','C','D'][i]}.</strong>&nbsp;`;
-          parts.forEach(w => { choiceHTML += /^\s+$/.test(w) ? w : (w ? `<span class="wrd">${formatMathText(w)}</span>` : ''); });
-          btn.innerHTML = choiceHTML.trim();
-        }
-        const hlSpans = Array.from(btn.querySelectorAll('.wrd'));
-
-        activeSpeakBtn = speakBtn;
-        speakBtn.textContent = '⏹';
-
-        const u = new SpeechSynthesisUtterance(sayWords(hlSpans, text, text.split(/\s+/).filter(Boolean)));
-        english(u); u.rate = READ_RATE;
-        u.onboundary = e => {
-          if (e.name !== 'word') return;
-          btn.querySelectorAll('.wrd.hl').forEach(el => el.classList.remove('hl'));
-          lightAt(hlSpans, u.text, e.charIndex);
-        };
-        u.onend = () => {
-          btn.querySelectorAll('.wrd.hl').forEach(el => el.classList.remove('hl'));
-          if (activeSpeakBtn === speakBtn) { speakBtn.textContent = '🔊'; activeSpeakBtn = null; }
-        };
-        addHighlightFallback(u, hlSpans);
-        window.speechSynthesis.speak(u);
-      };
-
       const btn = document.createElement('button');
       btn.className = 'answer-btn';
       btn.dataset.answer = text;
       btn.innerHTML = `<strong>${['A','B','C','D'][i]}.</strong>&nbsp;${formatMathText(text)}`;
       btn.onclick = () => this._selectChoice(text, btn);
-
+      // the 🔊 on the LEFT of what it reads; the choice's words light up one by one
+      const speakBtn = speakButton('Read this choice aloud', () => speakItem(speakBtn, btn, text, `<strong>${['A','B','C','D'][i]}.</strong>&nbsp;`));
       row.appendChild(speakBtn);
       row.appendChild(btn);
       wrap.appendChild(row);
     });
   },
 
-  /* ── TRUE/FALSE · YES/NO GRID ──────────────────────
-     One choice per row; the item is only correct when
-     every row is right, matching how SBAC scores grids. */
+  /* ── TRUE / FALSE TABLE (type 'grid') ── one big True and one big False button in each row; each row has its own
+     🔊. One point only when every row is right (how SBAC scores the IAB's tables). Rows are never shuffled. */
   _renderGrid(q, wrap) {
-    this.gridSelections = q.rows.map(() => null);
-    wrap.className = 'options-grid grid-item';
-
+    const cols = gridCols(q);
+    this.gridPicks = q.rows.map(() => null);
     const table = document.createElement('div');
     table.className = 'tf-grid';
-
-    const head = document.createElement('div');
-    head.className = 'tf-row tf-head';
-    head.innerHTML = `<div class="tf-statement"></div>` +
-      q.cols.map(c => `<div class="tf-col">${c}</div>`).join('');
-    table.appendChild(head);
-
     q.rows.forEach((r, i) => {
       const row = document.createElement('div');
       row.className = 'tf-row';
-
+      row.dataset.row = String(i);
       const stmt = document.createElement('div');
       stmt.className = 'tf-statement';
-
-      // Speaker sits to the LEFT of the text it reads
-      const speakBtn = document.createElement('button');
-      speakBtn.className = 'choice-speak-btn';
-      speakBtn.textContent = '🔊';
-      speakBtn.title = 'Read this statement aloud';
       const label = document.createElement('span');
       label.className = 'tf-text';
+      label.id = `tf-text-${i}`;
       label.innerHTML = formatMathText(r.text);
-      speakBtn.onclick = e => {
-        e.stopPropagation();
-        if (activeSpeakBtn === speakBtn) { stopActiveSpeech(); return; }
-        stopActiveSpeech();
-        if (!label.querySelector('.wrd')) label.innerHTML = wrapWords(label.innerHTML);
-        const spans = Array.from(label.querySelectorAll('.wrd'));
-        activeSpeakBtn = speakBtn;
-        speakBtn.textContent = '⏹';
-        const u = new SpeechSynthesisUtterance(sayWords(spans, r.text));
-        english(u); u.rate = READ_RATE;
-        u.onboundary = e2 => {
-          if (e2.name !== 'word') return;
-          spans.forEach(el => el.classList.remove('hl'));
-          lightAt(spans, u.text, e2.charIndex);
-        };
-        u.onend = () => {
-          spans.forEach(el => el.classList.remove('hl'));
-          if (activeSpeakBtn === speakBtn) { speakBtn.textContent = '🔊'; activeSpeakBtn = null; }
-        };
-        addHighlightFallback(u, spans);
-        window.speechSynthesis.speak(u);
-      };
-
-      stmt.appendChild(speakBtn);
-      stmt.appendChild(label);
-      row.appendChild(stmt);
-
-      q.cols.forEach(col => {
-        const cellWrap = document.createElement('div');
-        cellWrap.className = 'tf-col';
+      const speakBtn = speakButton('Read this row aloud', () => speakItem(speakBtn, label, r.text));
+      const mark = document.createElement('span');
+      mark.className = 'tf-mark';
+      stmt.append(speakBtn, label, mark);
+      const picks = document.createElement('div');
+      picks.className = 'tf-picks';
+      picks.setAttribute('role', 'group');
+      picks.setAttribute('aria-labelledby', label.id);
+      cols.forEach(col => {
         const cell = document.createElement('button');
+        cell.type = 'button';
         cell.className = 'grid-cell';
-        cell.dataset.row = i;
+        cell.dataset.row = String(i);
         cell.dataset.val = col;
         cell.textContent = col;
-        cell.setAttribute('aria-label', `${r.text} — ${col}`);
-        cell.onclick = () => this._selectGridCell(i, col, cell);
-        cellWrap.appendChild(cell);
-        row.appendChild(cellWrap);
+        cell.setAttribute('aria-pressed', 'false');
+        cell.onclick = () => this._pickRow(i, col, cell);
+        picks.appendChild(cell);
       });
-
+      row.append(stmt, picks);
       table.appendChild(row);
     });
-
     wrap.appendChild(table);
   },
 
-  _selectGridCell(rowIdx, val, cell) {
-    if (this.questionLocked) return;
-    document.querySelectorAll(`.grid-cell[data-row="${rowIdx}"]`)
-      .forEach(c => c.classList.remove('selected'));
-    cell.classList.add('selected');
-    this.gridSelections[rowIdx] = val;
+  _pickRow(i, val, cell) {
+    if (this.questionLocked || cell.disabled || !this.gridPicks) return;
+    this.gridPicks[i] = val;
+    document.querySelectorAll(`#answers .grid-cell[data-row="${i}"]`).forEach(c => {
+      const on = c === cell;
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    this._syncConfirm();
   },
 
-  /* ── TYPED NUMERIC ENTRY ───────────────────────────── */
-  _renderEntry(q, wrap) {
-    wrap.className = 'options-grid entry-item';
-    const box = document.createElement('div');
-    box.className = 'entry-box';
-    box.innerHTML = `<label class="entry-label" for="entry-input">✏️ Type your answer:</label>`;
+  /* ── SELECT ALL THAT ARE TRUE (type 'ms') ── the multiple-choice rows with a check box; tap again to take a pick
+     back. One point only for the exact set. */
+  _renderMulti(q, wrap) {
+    this.msPicks = [];
+    q.options.forEach((o, i) => {
+      const row = document.createElement('div');
+      row.className = 'answer-row';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'answer-btn ms-option';
+      btn.dataset.i = String(i);
+      btn.dataset.answer = o.text;
+      btn.setAttribute('role', 'checkbox');
+      btn.setAttribute('aria-checked', 'false');
+      btn.innerHTML = `<span class="ms-box" aria-hidden="true"></span><span class="ms-body"><strong>${'ABCDEF'[i]}.</strong>&nbsp;` +
+        `<span class="ms-text">${formatMathText(o.text)}</span></span><span class="ms-verdict"></span>`;
+      btn.onclick = () => this._toggleOption(btn);
+      const speakBtn = speakButton('Read this answer aloud', () => speakItem(speakBtn, btn.querySelector('.ms-text'), o.text));
+      row.appendChild(speakBtn);
+      row.appendChild(btn);
+      wrap.appendChild(row);
+    });
+  },
 
+  _toggleOption(btn) {
+    if (this.questionLocked || btn.disabled || !this.msPicks) return;
+    const text = btn.dataset.answer;
+    const at = this.msPicks.indexOf(text);
+    if (at >= 0) this.msPicks.splice(at, 1); else this.msPicks.push(text);
+    const on = at < 0;
+    btn.classList.toggle('selected', on);
+    btn.setAttribute('aria-checked', String(on));
+    this._syncConfirm();
+  },
+
+  /* ── TYPE A NUMBER (type 'entry') ── a big number box (one digit when digit: true); Enter = Check. Commas and
+     spaces are fine; anything that is not a number gets "Type a number." read aloud — not a try.
+     A SYMBOL (symbol: true): three big buttons, <  =  >, the way the real test's keypad has them, over a one-symbol box
+     that also takes typing; a tap puts that symbol in the box. Anything but <, = or > gets "Tap one of the three
+     buttons." read aloud — not a try. */
+  _renderEntry(q, wrap) {
+    const sym = isSymbol(q);
+    const box = document.createElement('div');
+    box.className = 'entry-box' + (q.digit || sym ? ' entry-one' : '') + (sym ? ' entry-symbol' : '');
+    box.innerHTML = `<label class="entry-label" for="entry-input">${q.digit ? '✏️ One digit:' : sym ? '✏️ Your symbol:' : '✏️ Your answer:'}</label>`;
+    if (sym) {
+      const pad = document.createElement('div');
+      pad.className = 'sym-pad';
+      pad.setAttribute('role', 'group');
+      pad.setAttribute('aria-label', 'Pick a symbol');
+      SYMBOLS.forEach(v => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sym-btn';
+        b.dataset.sym = v;
+        b.textContent = v;
+        b.setAttribute('aria-label', SYMBOL_NAME[v].replace(/^the /, ''));
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => this._pickSymbol(v, b);
+        pad.appendChild(b);
+      });
+      box.appendChild(pad);
+    }
     const input = document.createElement('input');
     input.type = 'text';
     input.id = 'entry-input';
-    input.className = 'entry-input';
-    input.setAttribute('inputmode', 'numeric');
+    input.className = 'entry-input' + (q.digit || sym ? ' entry-digit' : '') + (sym ? ' entry-sym' : '');
+    input.setAttribute('inputmode', sym ? 'text' : 'numeric');
     input.setAttribute('autocomplete', 'off');
-    input.placeholder = q.placeholder || 'Your answer…';
-    input.onkeydown = e => {
-      if (e.key === 'Enter' && !this.questionLocked && !input.disabled) this.confirmAnswer();
-    };
-
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', 'off');
+    input.setAttribute('spellcheck', 'false');
+    input.maxLength = q.digit || sym ? 1 : 12;
+    input.addEventListener('input', () => { this._entryWarn(false); this._syncSymbols(); this._syncConfirm(); });
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!document.getElementById('confirm-btn').classList.contains('hidden')) this.confirmAnswer();
+    });
     box.appendChild(input);
-    const note = document.createElement('div');
-    note.className = 'entry-note';
-    note.textContent = 'You may type commas or leave them out — both are accepted.';
-    box.appendChild(note);
     wrap.appendChild(box);
+    // the correction, with its own 🔊 (read aloud when it shows: a correction is a direction, THE STANDARD 10/27)
+    const warn = document.createElement('div');
+    warn.className = 'dir-section entry-warn hidden';
+    warn.id = 'entry-warn';
+    warn.setAttribute('role', 'alert');
+    warn.innerHTML = `<button type="button" class="speak-btn" aria-label="Read this aloud" onclick="speakDir(this)">🔊</button><p class="dir-text">${entryNote(q)}</p>`;
+    wrap.appendChild(warn);
   },
 
-  /* ── < > = COMPARISON PAD ──────────────────────────── */
-  _renderSymbol(q, wrap) {
-    wrap.className = 'options-grid symbol-item';
-    const pad = document.createElement('div');
-    pad.className = 'sym-pad';
-    SYMBOL_CHOICES.forEach(({ s, word }) => {
-      const btn = document.createElement('button');
-      btn.className = 'answer-btn sym-btn';
-      btn.dataset.answer = s;
-      btn.innerHTML = `<span class="sym-glyph">${s}</span><span class="sym-word">${word}</span>`;
-      btn.onclick = () => this._selectChoice(s, btn);
-      pad.appendChild(btn);
+  /* A symbol button: that symbol goes in the box (the box shows it; the button stays lit) */
+  _pickSymbol(v, btn) {
+    if (this.questionLocked || btn.disabled) return;
+    const input = document.getElementById('entry-input');
+    if (!input || input.disabled) return;
+    input.value = v;
+    this._entryWarn(false);
+    this._syncSymbols();
+    this._syncConfirm();
+  },
+  /* The lit symbol button follows the box, typed or tapped */
+  _syncSymbols() {
+    const input = document.getElementById('entry-input');
+    const v = input ? normSymbol(input.value) : null;
+    document.querySelectorAll('#answers .sym-btn').forEach(b => {
+      const on = b.dataset.sym === v;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', String(on));
     });
-    wrap.appendChild(pad);
+  },
+
+  /* "Type a number." — shown and read aloud (on = true), or put away (the student typed again) */
+  _entryWarn(on = true) {
+    const warn = document.getElementById('entry-warn');
+    if (!warn) return;
+    if (!on) { if (!warn.classList.contains('hidden')) { warn.classList.add('hidden'); stopActiveSpeech(); } return; }
+    const p = warn.querySelector('.dir-text');
+    p.textContent = entryNote(this.currentQ());   // fresh words, so the read-aloud wraps them again
+    warn.classList.remove('hidden');
+    logEvent('notnumber', { id: (this.currentQ() || {}).id });
+    speakDir(warn.querySelector('.speak-btn'));
+    const input = document.getElementById('entry-input');
+    if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+  },
+
+  /* 🎬 WATCH (Warm Up) = THE LESSON VIDEO (Marcos 11/13, his pick: "Video replaces it"). No choices. The direction
+     ("Press Play. Watch the video to the end.") is read first; the video's Play pulses; Next shows when the video has
+     played to its end with no part jumped over (logged as heard · how 'video'). The teacher's ⏩ skips the wait as
+     before. A video that does not load → the read-aloud worked example below, for the rest of this visit. */
+  _renderWatch(q, total) {
+    const ch = window.MM4Video ? MM4Video.forWatch(q) : null;
+    if (!ch || this._videoFailed) { this._renderWatchText(q, total); return; }
+    document.getElementById('twin-note').classList.add('hidden');
+    document.getElementById('score-text').textContent = `${getFirstName(this.studentName)} · ${this.score}`;
+    document.getElementById('progress-fill').style.width = `${(this.currentIndex / total) * 100}%`;
+    this._renderStreak();
+    document.getElementById('question-text').innerHTML = `<span class="watch-tag">🎬 Watch the video</span> ${formatMathText(q.title)}`;
+    document.getElementById('speak-q-btn').classList.add('hidden');
+    document.getElementById('q-visual').innerHTML = '';
+    document.getElementById('q-words').innerHTML = '';
+    document.getElementById('answers').innerHTML = '';
+    ['confirm-btn', 'next-btn', 'next-timer-bar', 'reading-timer-bar'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    this.selectedAnswer = null; this.questionLocked = false; this.hintShown = false; this.wordOpen = null;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback-box teach-box video-box';
+    fb.style.display = 'block';
+    fb.innerHTML = '';
+    this.soakDone = true;                       // no pause here: watching it to the end is the wait
+    this.mustHear = !reviewMode;
+    if (!this.mustHear) this.questionLocked = true;
+    // the notes go in the direction row above the video (Web Design Expert 11/13: under it they were below the fold, small and
+    // silent); a correction is a direction, so it is read aloud (THE STANDARD 10/27); "Done" is a success line, not read
+    const say = (text, read) => {
+      const n = document.getElementById('video-note'); if (!n) return;
+      n.textContent = text;
+      if (read) speakDir(n.parentElement.querySelector('.speak-btn'));
+    };
+    const heard = how => {
+      if (!this.mustHear) return;
+      this._gateOpen = null;
+      this.mustHear = false;
+      this.questionLocked = true;
+      logEvent('heard', { id: q.id, how });     // how: 'video' (watched to the end) or 'skip' (the teacher's ⏩)
+      say('✅ Done. You can go on.');
+      this.saveProgress();
+      this._maybeShowNext();
+    };
+    MM4Video.mount(fb, ch, {
+      why: 'watch', qid: q.id, must: this.mustHear, dir: 'Press Play. Watch the video to the end.',
+      onDone: full => { if (full) heard('video'); else if (this.mustHear) say(VIDEO_SKIPPED, true); },
+      onFail: () => { this._videoFailed = true; this._renderWatchText(q, total); },
+    });
+    const dirText = fb.querySelector('.video-dir .dir-text');
+    if (dirText) { dirText.id = 'video-note'; dirText.setAttribute('aria-live', 'polite'); }
+    this._gateOpen = () => heard('skip');       // 🧑‍🏫 ⏩ Skip the wait
+    this.saveProgress();
+    if (reviewMode) {
+      document.getElementById('next-btn').classList.remove('hidden');
+      if (reviewAutoRun) setTimeout(() => this.nextQuestion(), 1200);
+    }
+  },
+
+  /* 👀 WATCH, READ ALOUD (the worked example before the videos; now only when a video does not load): no choices,
+     the student must hear it to the end (the same Listen as after a miss), then Next shows. Not scored. */
+  _renderWatchText(q, total) {
+    document.getElementById('twin-note').classList.add('hidden');
+    document.getElementById('score-text').textContent = `${getFirstName(this.studentName)} · ${this.score}`;
+    document.getElementById('progress-fill').style.width = `${(this.currentIndex / total) * 100}%`;
+    this._renderStreak();
+    document.getElementById('question-text').innerHTML = `<span class="watch-tag">👀 Watch and listen</span> ${formatMathText(q.title)}`;
+    document.getElementById('speak-q-btn').classList.add('hidden');   // the Listen button below reads this screen
+    document.getElementById('q-visual').innerHTML = '';
+    document.getElementById('q-words').innerHTML = '';
+    document.getElementById('answers').innerHTML = '';
+    ['confirm-btn', 'next-btn', 'next-timer-bar', 'reading-timer-bar'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    this.selectedAnswer = null; this.questionLocked = false; this.hintShown = false; this.wordOpen = null;
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback-box teach-box';
+    fb.style.display = 'block';
+    // one line per place / idea ("\n" in the data); the voice reads it all in one go
+    fb.innerHTML = q.text.split('\n').map((line, i, all) => `<div class="watch-line${i === all.length - 1 ? ' watch-sum' : ''}">${wrapWords(formatMathText(line))}</div>`).join('');
+    const spans = Array.from(fb.querySelectorAll('.wrd')).filter(el => /[A-Za-z0-9+=×÷−<>□]/.test(el.textContent));
+    const spoken = sayWords(spans);
+    const small = document.createElement('button');
+    small.className = 'speak-btn';
+    fb.prepend(small);
+    this.soakDone = true;                       // no pause here: hearing it to the end is the wait
+    this.mustHear = !reviewMode;
+    if (this.mustHear) this._armListen(fb, small, spans, spoken, q.id, () => { this.questionLocked = true; });
+    else { small.remove(); this.questionLocked = true; }
+    fb.insertAdjacentHTML('beforeend', M2V.explainHTML(q.pic));   // the worked picture, under the Listen button
+    this.saveProgress();
+    if (reviewMode) {
+      document.getElementById('next-btn').classList.remove('hidden');
+      if (reviewAutoRun) setTimeout(() => this.nextQuestion(), 1200);
+    }
   },
 
   _selectChoice(text, btn) {
-    if (this.questionLocked) return;
-    document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+    if (this.questionLocked || btn.disabled) return;
+    document.querySelectorAll('#answers .answer-btn').forEach(b => b.classList.remove('selected'));
     this.selectedAnswer = text;
     btn.classList.add('selected');
+    this._syncConfirm();
   },
 
   _renderStreak() {
@@ -1548,114 +2301,154 @@ const app = {
     }
   },
 
-  /* ── CONFIRM ANSWER ── */
-  _warn(msg) {
-    let el = document.getElementById('answer-warning');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'answer-warning';
-      el.className = 'answer-warning';
-      document.getElementById('answers').appendChild(el);
-    }
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    clearTimeout(this._warnTimer);
-    this._warnTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  /* Next appears when the 8 second pause is over and — after a miss — the feedback has been heard */
+  _maybeShowNext() {
+    if (!this.soakDone || this.mustHear) return;
+    const next = document.getElementById('next-btn');
+    next.classList.remove('hidden');
+    next.scrollIntoView({ block: 'nearest' });
+    // the keyboard goes to Next (Enter after a typed answer goes on; next-waits.js still holds it while the voice talks)
+    try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
   },
 
+  /* LISTEN, THEN NEXT — the big Listen button under the feedback after a miss (see LISTEN_START_WAIT) */
+  _armListen(fb, smallBtn, spans, text, qid, onHeard) {
+    smallBtn.style.display = 'none';              // one thing to press
+    const row = document.createElement('div');
+    row.className = 'listen-row';
+    row.innerHTML = `<button type="button" class="listen-btn" id="listen-btn">🔊 Listen</button>` +
+      `<span class="listen-note" id="listen-note" aria-live="polite">Listen to the end. Then you can go on.</span>`;
+    fb.appendChild(row);
+    const btn = row.querySelector('#listen-btn'), note = row.querySelector('#listen-note');
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const clearHl = () => spans.forEach(el => el.classList.remove('hl'));
+    const idle = () => { btn.classList.remove('playing'); btn.textContent = this.mustHear ? '🔊 Listen' : '🔊 Listen again'; };
+
+    const heard = how => {
+      if (!this.mustHear || !btn.isConnected) return;
+      this._gateOpen = null;
+      this.mustHear = false;
+      logEvent('heard', { id: qid, how });      // how: 'voice' or 'read' (no sound on the device)
+      if (onHeard) onHeard();
+      btn.disabled = false; btn.classList.add('heard'); btn.onclick = play; idle();
+      note.textContent = '✅ Done. You can go on.';
+      this.saveProgress();
+      this._maybeShowNext();
+    };
+
+    // This device will not speak: wait long enough to read it, then an "I read it" button
+    const noVoice = () => {
+      clearHl();
+      if (!this.mustHear) { idle(); return; }
+      btn.classList.remove('playing'); btn.disabled = true; btn.textContent = '⏳ Read it first…';
+      note.textContent = 'No sound here. Read it. Then tap the button.';
+      setTimeout(() => {
+        if (!this.mustHear || !btn.isConnected) return;
+        btn.disabled = false; btn.textContent = '✅ I read it';
+        btn.onclick = () => heard('read');
+      }, listenDwellMs(words));
+    };
+
+    const play = () => {
+      if (listenJob && !listenJob.settled && listenJob.btn === btn) return;   // a second tap must not cut the voice off
+      stopActiveSpeech();
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { noVoice(); return; }
+      const job = listenJob = { btn, settled: false, started: false, startTimer: null, watchdog: null };
+      const settle = () => { job.settled = true; clearTimeout(job.startTimer); clearTimeout(job.watchdog); clearHl(); };
+      const finish = ok => {
+        if (job.settled) return;
+        settle();
+        if (!btn.isConnected) return;
+        if (ok && this.mustHear) { heard('voice'); return; }
+        idle();
+        if (!ok && this.mustHear) note.textContent = 'It stopped early. Tap Listen. Hear it to the end.';
+      };
+      job.abort = () => finish(false);
+      btn.classList.add('playing'); btn.textContent = '🔊 Listening…';
+      const u = new SpeechSynthesisUtterance(text);
+      english(u); u.rate = READ_RATE;
+      u.onstart = () => {
+        job.started = true;
+        // Some voices never report that they finished. Generous on purpose (about 80 words a minute),
+        // so it can only fire after a real voice would be done.
+        job.watchdog = setTimeout(() => finish(true), words * 750 + 6000);
+      };
+      u.onboundary = e => {
+        if (e.name !== 'word') return;
+        clearHl();
+        lightAt(spans, u.text, e.charIndex);
+      };
+      u.onend = () => finish(true);
+      u.onerror = () => { if (job.settled) return; settle(); noVoice(); };
+      addHighlightFallback(u, spans);
+      job.startTimer = setTimeout(() => {
+        if (job.started || job.settled) return;      // no sound started: this device cannot speak
+        settle(); window.speechSynthesis.cancel(); noVoice();
+      }, LISTEN_START_WAIT);
+      window.speechSynthesis.speak(u);
+    };
+    btn.onclick = play;
+    this._gateOpen = () => { if (this.mustHear && btn.isConnected) heard('skip'); };   // 🧑‍🏫 ⏩ Skip the wait
+  },
+
+  /* ── CONFIRM ANSWER (the ✅ That's My Answer! button, or Enter in the number box) ── */
   confirmAnswer() {
-    const q = this.currentBank[this.currentIndex];
-    if (this.questionLocked) return;
-
-    let correct, yourAnswerStr, correctAnswerStr;
-    let pointsEarned = 0, rowsRight = 0, rowsTotal = 1;
-
-    if (q.type === 'grid') {
-      if (!this.gridSelections || this.gridSelections.some(v => v === null)) {
-        this._warn('⚠️ Answer every row before you confirm.');
-        return;
-      }
-      // Each row scores on its own and is reported on its own.
-      rowsTotal    = q.rows.length;
-      rowsRight    = q.rows.filter((r, i) => this.gridSelections[i] === r.answer).length;
-      pointsEarned = rowsRight;
-      correct      = rowsRight === rowsTotal;
-      q.rows.forEach((r, i) => {
-        if (this.gridSelections[i] !== r.answer) {
-          this.missedQuestions.push({
-            id: `${q.id}.${i + 1}`,
-            q: r.text,
-            skill: skillFor(q, i),
-            yourAnswer: this.gridSelections[i],
-            correct: r.answer,
-            explanation: q.explanation || ''
-          });
-        }
-      });
-      yourAnswerStr    = q.rows.map((r, i) => `${r.text} → ${this.gridSelections[i]}`).join(' · ');
-      correctAnswerStr = q.rows.map(r => `${r.text} → ${r.answer}`).join(' · ');
-    } else if (q.type === 'entry') {
-      const input = document.getElementById('entry-input');
-      const val   = input ? input.value.trim() : '';
-      if (!val) { this._warn('⚠️ Type your answer before you confirm.'); return; }
-      correct = normalizeEntry(val) === normalizeEntry(q.answer);
-      yourAnswerStr    = val;
-      correctAnswerStr = q.answer;
-    } else {
-      if (!this.selectedAnswer) return;
-      correct = this.selectedAnswer === q.answer;
-      yourAnswerStr    = this.selectedAnswer;
-      correctAnswerStr = q.answer;
-    }
-
+    if (this.questionLocked) return;   // answered already: a second tap or key must not count it again (10/27)
+    const q = this.currentQ();
+    if (!q || q.kind === 'watch' || !this._answerComplete()) return;
+    const type = qType(q);
+    const r = this._judge(q, type);
+    if (r.invalid) { this._entryWarn(); return; }   // not a number: "Type a number." — not a try
     this.questionLocked = true;
+    this.answersOpen = false;
+    this._entryWarn(false);
 
-    if (q.type !== 'grid') {
-      pointsEarned = correct ? 1 : 0;
-      if (!correct) {
-        this.missedQuestions.push({
-          id: q.id, q: q.q, skill: skillFor(q),
-          yourAnswer: yourAnswerStr, correct: correctAnswerStr,
-          explanation: q.explanation || ''
-        });
-      }
-    }
+    const correct = r.correct;
+    const isTwin = !!this.twin;
+    const isStep = q.kind === 'step';
 
-    this.score += pointsEarned;
-    this.streak = correct ? this.streak + 1 : 0;
-
-    // Freeze the item and mark it up
-    answerControls().forEach(el => { el.disabled = true; });
-
-    if (q.type === 'grid') {
-      document.querySelectorAll('.grid-cell').forEach(cell => {
-        const i = Number(cell.dataset.row);
-        const isKey      = cell.dataset.val === q.rows[i].answer;
-        const isSelected = cell.dataset.val === this.gridSelections[i];
-        if (isKey) cell.classList.add('correct');
-        else if (isSelected) cell.classList.add('incorrect');
+    if (isStep) {
+      // A Warm Up step is teaching, not a question: it never changes the score and is not a "missed
+      // question". It rides in the event log so the dashboard can show which step tripped whom.
+      logEvent('step', Object.assign({ id: q.id, ok: correct }, correct ? {} : { pick: r.pick }));
+    } else if (isTwin) {
+      // "Try one like it" never changes the score. The result rides in the event
+      // log (the dashboard reads it) and on the miss it follows (the end screen shows it).
+      logEvent('twin', Object.assign({ id: q.id, of: q.twinOf, ok: correct }, correct ? {} : { pick: r.pick }));
+      this.missedQuestions.forEach(m => {
+        if (m.id === q.twinOf || String(m.id).startsWith(q.twinOf + '.')) m.twin = correct ? 'right' : 'wrong';
       });
-    } else if (q.type === 'entry') {
-      const input = document.getElementById('entry-input');
-      if (input) input.classList.add(correct ? 'correct' : 'incorrect');
+    } else if (correct) {
+      this.score++;
+      this.streak++;
+      this.lastMissed = false;
     } else {
-      document.querySelectorAll('.answer-btn').forEach(btn => {
-        if (btn.dataset.answer === q.answer)               btn.classList.add('correct');
-        else if (btn.dataset.answer === this.selectedAnswer) btn.classList.add('incorrect');
-      });
+      this.streak = 0;
+      this.lastMissed = true;
+      this.missedQuestions.push(...this._missEntries(q, type, r));
     }
+    // 📍 Right Now on the dashboard (Marcos 11/20: "I want this to be standard for all future sites"): every scored
+    // answer rides in the log, right or missed, so the teacher sees a ✓ / ✗ box per question while the student works.
+    // One try per question; steps and "try one like it" log their own kinds above. Same line as Base Ten (525f27f).
+    if (!isStep && !isTwin) logEvent('answer', { id: q.id, ok: correct });
 
-    const partial = q.type === 'grid' && rowsRight > 0 && rowsRight < rowsTotal;
+    // The Warm Up, the Review and (TEST_FEEDBACK 'why', Mr. O 11/21) the tests: each row / option / choice marked right
+    // or wrong, the right one shown, the mistake named, why. With 'mark' a test is right or wrong only — the student's
+    // own number or choice is marked, a True/False table or a select-all keeps its picks with no marks, and nothing else
+    // is shown (the teacher's review mode still sees it all).
+    const teach = showsWhy(this.currentForm) || reviewMode;
+    this._markAnswer(q, type, r, teach);
+
     const fb = document.getElementById('feedback');
-    fb.className = 'feedback-box ' + (correct ? 'correct' : partial ? 'partial' : 'incorrect');
+    fb.className = 'feedback-box ' + (correct ? 'correct' : 'incorrect');
     fb.style.display = 'block';
-    if (correct) {
-      fb.innerHTML = `✅ <strong>Correct!</strong>${q.type === 'grid' ? ` You got all ${rowsTotal} rows right.` : ''}<br>${formatMathText(q.explanation)}`;
-    } else if (partial) {
-      fb.innerHTML = `⚠️ <strong>${rowsRight} of ${rowsTotal} rows right.</strong> You earned ${rowsRight} ${rowsRight === 1 ? 'point' : 'points'}. Check the rows marked in red.<br>${formatMathText(q.explanation)}`;
-    } else {
-      fb.innerHTML = `❌ <strong>Not quite.</strong> The correct answer is: <strong>${formatMathText(correctAnswerStr)}</strong><br>${formatMathText(q.explanation)}`;
-    }
+    fb.innerHTML = !teach
+      ? (correct ? `✅ <strong>Correct!</strong>` : `❌ <strong>Not quite.</strong>`)
+      : correct
+        ? `✅ <strong>Correct!</strong>${isTwin ? ' You fixed it!' : ''}<br>${formatMathText(q.explanation)}`
+        // After a miss the screen stays short (Marcos 10/10 — too much on a page gets lost): the mistake,
+        // the right answer, then the worked picture.
+        : this._missHTML(q, type, r);
 
     // Feedback read-aloud button
     const fbSpeakBtn = document.createElement('button');
@@ -1664,7 +2457,7 @@ const app = {
     fbSpeakBtn.textContent = '🔊';
     // Wrap feedback words in spans for word-by-word highlighting (skip emoji-only tokens)
     fb.innerHTML = wrapWords(fb.innerHTML);
-    const fbSpans = Array.from(fb.querySelectorAll('.wrd')).filter(s => /[A-Za-z0-9+=×<>]/.test(s.textContent))   /* keep + = × < > so they are read aloud */;
+    const fbSpans = Array.from(fb.querySelectorAll('.wrd')).filter(s => /[A-Za-z0-9+=×÷−<>□]/.test(s.textContent))   /* keep + − = × ÷ so they are read aloud */;
     const spokenFb = sayWords(fbSpans, fbSpans.map(s => {
       const gap = s.nextSibling && s.nextSibling.nodeType === 3 && /\u00a0{2,}/.test(s.nextSibling.textContent);
       return s.textContent + (gap ? ',' : '');
@@ -1689,16 +2482,157 @@ const app = {
     };
     fb.prepend(fbSpeakBtn);
 
+    // After a miss the student must HEAR the mistake and the right answer before Next shows
+    this.mustHear = teach && !correct && !reviewMode;
+    // 🎬 Watch how waits until the correction has been heard (Web Design Expert 11/13: opening a video read its direction,
+    // which cut the Listen off and scrolled it away — no Next, no Listen in sight)
+    if (this.mustHear) this._armListen(fb, fbSpeakBtn, fbSpans, spokenFb, q.id, () => {
+      const offer = fb.querySelector('.video-offer'); if (offer) offer.hidden = false;
+      document.getElementById('question-text').classList.remove('vid-wait');
+    });
+    document.getElementById('question-text').classList.toggle('vid-wait', !!this.mustHear);
+
+    // the parts that teach: show the worked pictures (lines of work · columns)
+    if (teach) fb.insertAdjacentHTML('beforeend', M2V.explainHTML(q.explain));
+    // 🎬 Watch how: the video for this kind of question, under the mistake (Practice, Marcos 11/13)
+    if (teach && !correct) { const b = videoBtnHTML('miss', '🎬 Watch how'); if (b) fb.insertAdjacentHTML('beforeend', `<div class="video-offer"${this.mustHear ? ' hidden' : ''}>${b}</div>`); }
+
     document.getElementById('confirm-btn').classList.add('hidden');
     document.getElementById('score-text').textContent = `${getFirstName(this.studentName)} · ${this.score}`;
     this._renderStreak();
+    // the keyboard goes to the Listen button after a miss (the next thing to press); else it waits for Next
+    const listen = this.mustHear && document.getElementById('listen-btn');
+    if (listen) { try { listen.focus({ preventScroll: true }); } catch (e) { listen.focus(); } }
     this.saveProgress();
     this.startNextTimer();
+  },
+
+  /* Right or wrong, and what was picked, for each kind of question (r.invalid = the number box holds no number) */
+  _judge(q, type) {
+    if (type === 'entry') {
+      const input = document.getElementById('entry-input');
+      const typed = input ? input.value.trim() : '';
+      const norm = normFor(q);
+      const n = norm(typed);
+      if (n === null) return { invalid: true };
+      const accept = (q.accept && q.accept.length ? q.accept : [q.answer]).map(norm).filter(v => v != null);
+      return { correct: accept.includes(n), pick: typed, norm: n };
+    }
+    if (type === 'grid') {
+      const picks = this.gridPicks.slice();
+      const wrongRows = q.rows.map((row, i) => (picks[i] === row.answer ? -1 : i)).filter(i => i >= 0);
+      return { correct: wrongRows.length === 0, pick: picks.join(' / '), picks, wrongRows };
+    }
+    if (type === 'ms') {
+      const picked = q.options.filter(o => this.msPicks.includes(o.text));   // in the order on the screen
+      const wrongOpts = q.options.filter(o => this.msPicks.includes(o.text) !== !!o.right);
+      return { correct: wrongOpts.length === 0, pick: picked.map(o => o.text).join(' / '), wrongOpts };
+    }
+    return { correct: this.selectedAnswer === q.answer, pick: this.selectedAnswer };
+  },
+
+  /* The misses this answer adds for the sheet (missEntry) and the end screen. A True/False table adds one PER WRONG
+     ROW ("A12.2" = row 2; its skill is SKILLS["A12.2"] or the table's). */
+  _missEntries(q, type, r) {
+    if (type === 'grid') {
+      return r.wrongRows.map(i => {
+        const id = `${q.id}.${i + 1}`;
+        return { id, q: q.rows[i].text, skill: skillOf(id), yourAnswer: r.picks[i], correct: q.rows[i].answer,
+          explanation: q.rows[i].why || q.explanation || '', of: q.id, stem: q.q, picks: r.picks };
+      });
+    }
+    const right = type === 'ms' ? q.options.filter(o => o.right).map(o => o.text).join(' / ') : q.answer;
+    return [{ id: q.id, q: q.q, skill: skillOf(q.id), yourAnswer: r.pick, correct: right, explanation: q.explanation || '' }];
+  },
+
+  /* Freeze the answer and mark it. teach = each row / option marked, the right one shown; else the student's own
+     choice or number only (a test). */
+  _markAnswer(q, type, r, teach) {
+    answerControls().forEach(el => { el.disabled = true; el.classList.remove('locked-choice'); });
+    if (type === 'entry') {
+      const input = document.getElementById('entry-input');
+      if (input) input.classList.add(r.correct ? 'correct' : 'incorrect');
+      const lit = document.querySelector(`#answers .sym-btn[data-sym="${r.norm}"]`);
+      if (lit) lit.classList.add(r.correct ? 'correct' : 'incorrect');
+      return;
+    }
+    if (type === 'grid') {
+      if (!teach) return;
+      q.rows.forEach((row, i) => {
+        const ok = r.picks[i] === row.answer;
+        document.querySelectorAll(`#answers .grid-cell[data-row="${i}"]`).forEach(cell => {
+          if (cell.dataset.val === r.picks[i]) cell.classList.add(ok ? 'correct' : 'incorrect');
+          else if (cell.dataset.val === row.answer) cell.classList.add('correct', 'key');   // the right one, shown
+        });
+        const line = document.querySelector(`#answers .tf-row[data-row="${i}"]`);
+        if (line) {
+          line.classList.add(ok ? 'row-right' : 'row-wrong');
+          const mark = line.querySelector('.tf-mark');
+          if (mark) { mark.textContent = ok ? '✅' : '❌'; mark.setAttribute('aria-label', ok ? 'right' : 'not right'); }
+        }
+      });
+      return;
+    }
+    if (type === 'ms') {
+      if (!teach) return;
+      document.querySelectorAll('#answers .ms-option').forEach(btn => {
+        const o = q.options[Number(btn.dataset.i)];
+        const picked = this.msPicks.includes(o.text);
+        btn.classList.add(picked ? (o.right ? 'correct' : 'incorrect') : (o.right ? 'missed' : 'skipped'));
+        const v = btn.querySelector('.ms-verdict');
+        if (v) v.textContent = o.right ? '✅ True' : picked ? '❌ Not true' : 'Not true';
+      });
+      return;
+    }
+    document.querySelectorAll('#answers .answer-btn').forEach(btn => {
+      if (btn.dataset.answer === this.selectedAnswer) btn.classList.add(r.correct ? 'correct' : 'incorrect');
+      else if (teach && btn.dataset.answer === q.answer) btn.classList.add('correct');
+    });
+  },
+
+  /* After a miss on a part that teaches: the mistake named, then the right answer. Multiple choice and a typed number
+     name it from `slips` (the general explanation is only the fallback for a pick with no note); a True/False table
+     says each wrong row's right answer, select-all each option the student got wrong — the first one with its why. */
+  _missHTML(q, type, r) {
+    const head = '❌ <strong>Not quite.</strong>';
+    const note = html => ` <span class="slip-note">${html}</span>`;
+    // A table or a select-all: only the FIRST wrong row / option (screen order) is explained; the rest are named right or
+    // not (Marcos 11/15: "shorten long feedback" → "Explain one, name the rest" — a miss on every option ran 87 s). The
+    // ✅ / ❌ marks on the screen still show every one.
+    const why = (k, text) => k === 0 && text ? ' ' + formatMathText(text) : '';
+    if (type === 'grid') {
+      const some = r.wrongRows.length < q.rows.length ? ' Every row must be right.' : '';
+      // a True/False row "is True."; a Yes/No row's answer is named ("For “4800”, the answer is No.")
+      const yesNo = gridCols(q)[0] !== 'True';
+      const notes = r.wrongRows.map((i, k) => {
+        const row = q.rows[i];
+        return note(yesNo
+          ? `For “${formatMathText(row.text)}”, the answer is <strong>${formatMathText(row.answer)}.</strong>${why(k, row.why)}`
+          : `“${formatMathText(row.text)}” is <strong>${formatMathText(row.answer)}.</strong>${why(k, row.why)}`);
+      }).join('');
+      const noWhy = r.wrongRows.length > 0 && !q.rows[r.wrongRows[0]].why;
+      return `${head}${some}${notes}${noWhy && q.explanation ? `<br>${formatMathText(q.explanation)}` : ''}`;
+    }
+    if (type === 'ms') {
+      const notes = r.wrongOpts.map((o, k) =>
+        note(`“${formatMathText(o.text)}” is <strong>${o.right ? 'true.' : 'not true.'}</strong>${why(k, o.why)}`)).join('');
+      const noWhy = r.wrongOpts.length > 0 && !r.wrongOpts[0].why;
+      return `${head} Pick every true one.${notes}${noWhy && q.explanation ? `<br>${formatMathText(q.explanation)}` : ''}`;
+    }
+    const slip = q.slips ? q.slips[type === 'entry' ? r.norm : r.pick] : null;
+    return `${head}${slip ? note(formatMathText(slip.say)) : ''} The correct answer is: <strong>${formatMathText(q.answer)}</strong>` +
+      `${slip ? '' : `<br>${formatMathText(q.explanation)}`}`;
   },
 
   /* ── NEXT QUESTION ── */
   nextQuestion() {
     stopActiveSpeech();
+    if (this.twin) {
+      this.twin = null;                       // the twin is done → on to the next question of the form
+    } else if (TWINS[this.currentForm] && this._offerTwin()) {
+      this.renderQuestion();                  // a miss in the Practice → try one like it
+      return;
+    }
     this.currentIndex++;
     if (this.currentIndex >= this.currentBank.length) {
       this._finishSession();
@@ -1709,20 +2643,22 @@ const app = {
 
   /* ── FINISH SESSION ── */
   _finishSession() {
-    this.finishedAt = new Date().toISOString();
-    logEvent('finish');
+    this.twin = null;
+    this.finishedAt = new Date().toISOString(); logEvent('finish');
     this.stopTimerEngine();
     localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(PVFIAB_SESSION_ID_KEY);
+    localStorage.removeItem(RNDQ_SESSION_ID_KEY);
 
-    const total = bankPoints(this.currentBank);
+    const total = scoredCount(this.currentBank);   // the Warm Up's watch and step items are not scored
     const pct   = Math.round((this.score / total) * 100);
     const date  = new Date();
 
     const scores   = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
-    const attemptNum = this.currentAttemptNum || 1;
+    const prevDone = (reviewMode || SHARE_MODE) ? 0 : scores.filter(s => s.name === this.studentName && s.form === this.currentForm && s.done).length;
+    const attemptNum = prevDone + 1;
+    this.currentAttemptNum = attemptNum;
 
-    if (!reviewMode && !SHARE_MODE) {   // a visitor's score is never saved, so no attempt lock ever starts
+    if (!reviewMode && !SHARE_MODE) {
       scores.push({
         name:    this.studentName,
         form:    this.currentForm,
@@ -1749,45 +2685,34 @@ const app = {
 
     this.show('end-screen');
 
+    const againBtn = document.getElementById('end-again-btn');
+    if (againBtn) againBtn.classList.toggle('hidden', reviewMode);
+    document.getElementById('end-title').textContent =
+      `🎉 ${FORM_NAMES[this.currentForm]}${retakeTag(this.currentForm)} Complete!`;
+
     document.getElementById('final-score-sub').textContent = SHARE_MODE
-      ? `Form ${this.currentForm} · Guest view — this score was not saved`
-      : `Form ${this.currentForm} · Attempt ${attemptNum} · ${this.studentName}`;
+      ? `${FORM_NAMES[this.currentForm]}${retakeTag(this.currentForm)} · Guest view — this score was not saved`
+      : `${formLabel(attemptNum)}${attemptNum > 1 ? ' · Attempt ' + attemptNum : ''} · ${this.studentName}`;
     document.getElementById('final-msg').textContent = msg;
 
     const pctEl = document.getElementById('final-percent');
     pctEl.innerHTML = `${this.score}/${total}<br><small style="font-size:0.5em;color:${pct>=70?'var(--correct)':'var(--danger)'};">${pct}% · ${letter}</small>`;
     setTimeout(() => pctEl.classList.add('revealed'), 50);
 
-    // ── Skills to reteach — grouped, most-missed first ──
-    const skillSec = document.getElementById('skill-section');
-    if (skillSec) {
-      const breakdown = skillBreakdown(this.missedQuestions);
-      if (breakdown.length) {
-        const worst = breakdown[0].count;
-        skillSec.classList.remove('hidden');
-        document.getElementById('skill-items').innerHTML = breakdown.map(s => {
-          const pctWidth = Math.round((s.count / worst) * 100);
-          return `<div class="skill-row">
-            <div class="skill-name">${s.skill}</div>
-            <div class="skill-bar-wrap"><div class="skill-bar" style="width:${pctWidth}%"></div></div>
-            <div class="skill-count">${s.count} missed</div>
-          </div>`;
-        }).join('');
-      } else {
-        skillSec.classList.add('hidden');
-      }
-    }
-
     const missedSec = document.getElementById('missed-section');
-    if (this.missedQuestions.length) {
+    // The Warm Up, the Review and the tests ('why') show the fix for every miss; a 'mark' test shows the pick only.
+    const showFix = showsWhy(this.currentForm) || reviewMode || SHARE_MODE;   // a visitor sees every fix, the test included
+    const shown = this._missedForScreen(showFix);
+    if (shown.length) {
       missedSec.classList.remove('hidden');
       document.getElementById('missed-items').innerHTML =
-        this.missedQuestions.map(m =>
+        shown.map(m =>
           `<div class="missed-item">
-            <div class="mi-label">${m.id}${m.skill ? ` · <span class="mi-skill">${m.skill}</span>` : ''}</div>
+            <div class="mi-label">${m.id}</div>
             <div style="margin:3px 0;">${formatMathText(m.q)}</div>
-            <div>Your answer: <span style="color:var(--danger);">${formatMathText(m.yourAnswer)}</span> &nbsp; ✅ Correct: <strong style="color:var(--correct);">${formatMathText(m.correct)}</strong></div>
-            ${m.explanation ? `<div style="margin-top:5px;font-size:0.85rem;color:#555;font-style:italic;">💡 ${formatMathText(m.explanation)}</div>` : ''}
+            <div>Your answer: <span style="color:var(--danger);">${formatMathText(m.yourAnswer)}</span>${showFix ? ` &nbsp; ✅ Correct: <strong style="color:var(--correct);">${formatMathText(m.correct)}</strong>` : ''}</div>
+            ${showFix && m.explanation ? `<div style="margin-top:5px;font-size:0.85rem;color:#555;font-style:italic;">💡 ${formatMathText(m.explanation)}</div>` : ''}
+            ${m.twin ? `<div class="mi-twin ${m.twin}">🔁 Try one like it: ${m.twin === 'right' ? '✅ you got the next one right' : '❌ missed again — ask for help with this one'}</div>` : ''}
           </div>`
         ).join('');
     } else {
@@ -1795,13 +2720,74 @@ const app = {
     }
 
     if (pct >= 70) startConfetti(pct);
+  },
 
-    if (!reviewMode && !SHARE_MODE && allFormsCompletedOnce(this.studentName)) {
-      setTimeout(() => this.showScores(true), 3000);
-    }
+  /* The misses on the score screen. Where the fixes show (the Warm Up, the Review, a guest), each wrong True/False row
+     is its own item with its right answer and why. On a test the fix is never shown, and a row's own pick would give its
+     answer away (True or False), so a table's wrong rows come together as ONE item: the table's question and every
+     row's pick, nothing marked. */
+  _missedForScreen(showFix) {
+    if (showFix) return this.missedQuestions;
+    const out = [];
+    this.missedQuestions.forEach(m => {
+      if (!m.of) { out.push(m); return; }
+      if (out.some(x => x.id === m.of)) return;
+      out.push({ id: m.of, q: m.stem || m.q, yourAnswer: (m.picks || []).join(' / '), twin: m.twin });
+    });
+    return out;
+  },
+
+  /* 📖 Word help: draw the buttons (and the open card) under the question */
+  _renderWords() {
+    const box = document.getElementById('q-words');
+    if (!box) return;
+    const q = this.currentQ();
+    // Warm Up steps get no word help: a card could hand over the step's answer ("how many more" → subtract)
+    box.innerHTML = q && wordHelp(this.currentForm) && !q.kind ? wordChipsHTML(q, this.wordOpen) : '';
+  },
+
+  /* Tap a word button → its card opens (tap again → closes). Nothing is read until its 🔊 is tapped. */
+  showWord(key) {
+    const q = this.currentQ();
+    if (!q) return;
+    stopActiveSpeech();
+    const opening = this.wordOpen !== key;
+    this.wordOpen = opening ? key : null;
+    if (opening) { logEvent('word', { id: q.id, w: key }); this.saveProgress(); }
+    this._renderWords();
+    const focus = document.querySelector(opening ? '#q-words .word-speak-btn' : `#q-words .word-chip`);
+    if (focus) focus.focus();
+  },
+
+  /* 🎬 open (or close) this question's video: beside the hint → under the question; after a miss → under the mistake */
+  showVideo(why, btn) {
+    const q = this.currentQ();
+    const ch = window.MM4Video && MM4Video.forQuestion(q, this.currentForm);
+    if (!ch) return;
+    const cur = MM4Video.current();
+    if (cur && cur.why === why) { MM4Video.close(); return; }
+    if (this.mustHear) return;                  // a Listen is owed first (its voice must not be cut off)
+    const host = document.getElementById(why === 'miss' ? 'video-host-miss' : 'video-host');   // outside the red feedback box
+    MM4Video.mount(host, ch, { why, qid: q.id, closable: true, dir: 'Press Play to watch.' });
+    if (btn) btn.setAttribute('aria-expanded', 'true');
   },
 
   /* ── SPEAK QUESTION ── */
+  /* 💡 Need a hint? → open the hint box (not read aloud until its own 🔊 is tapped) */
+  showHint() {
+    const q = this.currentQ();
+    const wrap = document.querySelector('#question-text .hint-wrap');
+    if (!q || !q.hint || !wrap || !reminders(this.currentForm)) return;
+    this.hintShown = true;
+    // Hint use is saved in the attempt's event log → the dashboard shows who
+    // opened which hint (Marcos 10/8: "add hint tracking to dashboard")
+    logEvent('hint', { id: q.id });
+    this.saveProgress();
+    wrap.outerHTML = hintBoxHTML(q.hint, true);
+    const btn = document.querySelector('#question-text .hint-speak-btn');
+    if (btn) btn.focus();
+  },
+
   speakQuestion() {
     const qBtn = document.getElementById('speak-q-btn');
     if (activeSpeakBtn === qBtn) { stopActiveSpeech(); return; }
@@ -1809,21 +2795,34 @@ const app = {
     activeSpeakBtn = qBtn;
     qBtn.textContent = '⏹';
 
-    const q = this.currentBank[this.currentIndex];
+    const q = this.currentQ();
     if (!q) return;
 
+    // the question only — a hint is read by its own 🔊, and only after the student opens it
+    // One span per word, line by line: a line break in a stem ("5,162 + 734 = □\nType the sum.") stays a line break on
+    // the screen and is a stop for the voice.
     const qtEl = document.getElementById('question-text');
-    const originalWords = q.q.split(/\s+/);
-
+    const lines = String(q.q).split('\n');
+    const originalWords = [];
     let qHTML = '';
-    originalWords.forEach((w, i) => {
-      qHTML += `<span class="wrd" id="wrd${i}">${formatMathText(w)}</span> `;
+    lines.forEach((line, li) => {
+      if (li) qHTML += '<br>';
+      line.split(/\s+/).filter(Boolean).forEach(w => {
+        qHTML += `<span class="wrd" id="wrd${originalWords.length}">${formatMathText(w)}</span> `;
+        originalWords.push(w);
+      });
     });
-    if (q.hint) qHTML += `<div style="font-size:0.85rem;color:#666;background:#f0f0f0;border-radius:8px;padding:6px 10px;margin-top:8px;">💡 Hint: ${q.hint}</div>`;
+    if (q.hint && reminders(this.currentForm)) qHTML += hintBoxHTML(q.hint, this.hintShown);
     qtEl.innerHTML = qHTML;
 
-    const hlSpans = originalWords.map((_, i) => document.getElementById('wrd' + i));
-    const spokenText = sayWords(hlSpans, q.q, originalWords);
+    // The picture's own words are read after the question (visuals.js picSay): the school-store poster, "eraser, 20 tickets",
+    // word by word; the area model sentence by sentence (each lit part says what it is about in data-say)
+    const picSpans = Array.from(document.querySelectorAll('#q-visual .wrd'));
+    const picSaid = picSpans.length ? M2V.picSay(q.pic) : '';
+    const raw = lines.map((l, li) => (li < lines.length - 1 && l.trim() && !/[.!?:]$/.test(l.trim()) ? l.trim() + '.' : l.trim()))
+      .filter(Boolean).join(' ') + (picSaid ? ' ' + picSaid : '');
+    const hlSpans = originalWords.map((_, i) => document.getElementById('wrd' + i)).concat(picSaid ? picSpans : []);
+    const spokenText = sayWords(hlSpans, raw, originalWords.concat(picSaid ? picSpans.map(sp => sp.dataset.say || sp.textContent) : []));
 
     const u = new SpeechSynthesisUtterance(spokenText);
     english(u); u.rate = READ_RATE;
@@ -1859,14 +2858,14 @@ const app = {
     }
     noEl.style.display = 'none';
 
-    const forms = ['A', 'B', 'C'];
+    const forms = FORMS;
 
     const summaryCards = forms.map(form => {
       const best = all.filter(s => s.form === form && s.done)
         .reduce((b, r) => (!b || r.pct > b.pct) ? r : b, null);
       if (!best) {
         return `<div class="sb-summary-card">
-          <div class="sb-summary-label">Form ${form}</div>
+          <div class="sb-summary-label">${FORM_NAMES[form]}</div>
           <div class="sb-summary-grade" style="color:#ccc;">—</div>
           <div class="sb-summary-score" style="color:#aaa;">Not yet completed</div>
         </div>`;
@@ -1874,7 +2873,7 @@ const app = {
       const grade = letterGrade(best.pct);
       const gc = best.pct>=90?'#27ae60':best.pct>=80?'#2980b9':best.pct>=70?'#f39c12':best.pct>=60?'#e67e22':'#e74c3c';
       return `<div class="sb-summary-card">
-        <div class="sb-summary-label">Form ${form}</div>
+        <div class="sb-summary-label">${FORM_NAMES[form]}</div>
         <div class="sb-summary-grade" style="color:${gc};">${grade}</div>
         <div class="sb-summary-score">${best.score}/${best.total} · ${best.pct}%</div>
         <div class="sb-summary-attempt">Best of ${all.filter(s=>s.form===form&&s.done).length} attempt(s)</div>
@@ -1911,8 +2910,8 @@ const app = {
         </div>`;
       };
 
-      return `<h3 style="color:var(--primary);margin:22px 0 8px;border-bottom:2px solid #e0e0e0;padding-bottom:6px;">Form ${form}</h3>
-        ${buildTable(att1,'Attempt 1','#d35400')}
+      return `<h3 style="color:var(--primary);margin:22px 0 8px;border-bottom:2px solid #e0e0e0;padding-bottom:6px;">${FORM_NAMES[form]}</h3>
+        ${buildTable(att1,'Attempt 1','#5b3cc4')}
         ${buildTable(att2,'Attempt 2','#f39c12')}`;
     }).join('');
 
@@ -1933,19 +2932,14 @@ const app = {
     count.textContent = secs;
     buttons.forEach(b => { b.disabled = true; b.style.opacity = '0.4'; });
     let remaining = secs;
+    const open = () => { clearInterval(iv); bar.classList.add('hidden'); buttons.forEach(b => { b.disabled = false; b.style.opacity = '1'; }); this._scoreUnlock = null; };
     const iv = setInterval(() => {
       remaining--;
       count.textContent = remaining;
       fill.style.width = (remaining / secs * 100) + '%';
-      if (remaining <= 0) unlock();
+      if (remaining <= 0) open();
     }, 1000);
-    const unlock = () => {   // the lock's end — and ⏩ Skip the wait on a Try-it run
-      clearInterval(iv);
-      if (this._scoreUnlock === unlock) this._scoreUnlock = null;
-      bar.classList.add('hidden');
-      buttons.forEach(b => { b.disabled = false; b.style.opacity = '1'; });
-    };
-    this._scoreUnlock = unlock;
+    this._scoreUnlock = open;   // 🧑‍🏫 ⏩ Skip the wait
   },
 
   clearScores() {
@@ -1976,7 +2970,7 @@ const app = {
   printResults() {
     const all = JSON.parse(localStorage.getItem(SCORES_KEY) || '[]');
     if (!all.length) { alert('No scores to print yet!'); return; }
-    const rows = ['A','B','C'].flatMap(form =>
+    const rows = FORMS.flatMap(form =>
       all.filter(s => s.form === form).map(r => {
         const cc  = r.pct >= 80 ? 'good' : r.pct >= 60 ? 'ok' : 'bad';
         const att = r.attempt || 1;
@@ -1985,7 +2979,7 @@ const app = {
           : 'background:#f39c12;color:#5a3000;padding:2px 7px;border-radius:4px;font-size:0.8em;';
         return `<tr>
           <td>${r.name||'—'}</td>
-          <td>Form ${r.form}</td>
+          <td>${FORM_NAMES[r.form] || 'Form ' + r.form}</td>
           <td><span style="${attStyle}">Attempt ${att}</span></td>
           <td>${r.score}/${r.total}</td>
           <td class="${cc}">${r.pct}%</td>
@@ -1994,16 +2988,17 @@ const app = {
         </tr>`;
       })
     ).join('');
-    const html = `<html><head><title>Place Value FIAB Review Scores</title>
-      <style>body{font-family:Arial;padding:20px;}h2{color:#1d4ed8;}
+    const html = `<html><head><title>${SITE_TITLE} — Score Report</title>
+      <style>body{font-family:Arial;padding:20px;}h2{color:#5b3cc4;}
       table{width:100%;border-collapse:collapse;margin-top:12px;}
       th,td{border:1px solid #ccc;padding:8px 12px;text-align:center;}
-      th{background:#1d4ed8;color:white;}
+      th{background:#5b3cc4;color:white;}
       .good{color:green;font-weight:bold;}.ok{color:orange;font-weight:bold;}.bad{color:red;font-weight:bold;}</style>
       </head><body>
-      <h2>🔢 SBAC Practice — Place Value &amp; Multidigit Whole Numbers — Score Report</h2>
+      <h2>🔢 SBAC Practice: Place Value &amp; Multidigit Whole Numbers — Score Report</h2>
+      <p>Smarter Balanced FIAB Practice · 4.NBT.1–4.NBT.3 · each row's set: Warm Up, Review, Test A or Test B</p>
       <p>Printed: ${new Date().toLocaleString()}</p>
-      <table><tr><th>Name</th><th>Form</th><th>Attempt</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr>${rows}</table>
+      <table><tr><th>Name</th><th>Set</th><th>Attempt</th><th>Score</th><th>%</th><th>Time</th><th>Date</th></tr>${rows}</table>
       </body></html>`;
     const w = window.open('', '_blank');
     w.document.write(html); w.document.close(); w.print();
@@ -2033,6 +3028,7 @@ const app = {
     this.studentName    = '';
     loggedInName        = '';
     unlockedForms       = new Set();
+    retakeFor           = '';
     document.getElementById('name-select').value = '';
     document.getElementById('student-pin').value = '';
     document.getElementById('pin-section').classList.add('hidden');
@@ -2119,7 +3115,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('beforeunload', () => {
-  if (app.timerOn) { logEvent('close'); app.saveProgress(); }
+  if (app.timerOn) logEvent('close');
+  if (app.timerOn) app.saveProgress();
 });
 
 /* ── CONFETTI ────────────────────────────────────────── */
@@ -2177,14 +3174,31 @@ function stopConfetti() {
   animId = null;
 }
 
+/* 🖥️ Slide Mode: the arrow keys and a clicker's Page Down / Page Up (Space too, unless a button has the keyboard) */
+document.addEventListener('keydown', e => {
+  if (!app._slides || document.getElementById('slide-screen').classList.contains('hidden')) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && tag !== 'BUTTON')) { e.preventDefault(); app.slideNext(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); app.slideBack(); }
+});
+
 /* ── BOOT ────────────────────────────────────────────── */
+fillCounts();   // the start screen's and the directions' numbers, from the data
+/* 🖥️ Slide Mode needs slides (data/slides.js, none yet): with none, its card is not on the Teacher screen — and the
+   teacher/admin guest cover (share.js, which looks for [data-guest-slides] once the page is read) does not list it */
+if (!(Array.isArray(window.SLIDES) && window.SLIDES.length)) {
+  const sl = document.getElementById('t-slides');
+  if (sl) sl.remove();
+}
 app.init();
-if (TEACH) app._teachReady();                                              // a Try-it link from the Teacher screen
-else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();   // ← Teacher screen from a Try-it run
+if (TEACH) app._teachReady();
+else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();
 
 /* ── CLOSED-TO-STUDENTS LOCK ────────────────────────── */
 (function applyReviewLock() {
-  if (REVIEW_OPEN || SHARE_MODE) return;
+  if (SHARE_MODE || ANY_OPEN) return;   // any part open → students can get in
   const btn = document.querySelector('.lgs-btn');
   if (!btn) return;
   btn.disabled = true;
@@ -2192,7 +3206,7 @@ else if (location.hash === '#teacher' && teacherUnlocked()) app.openTeacher();  
   btn.textContent = '🔒 Not Open Yet';
   const note = document.createElement('p');
   note.className = 'locked-note';
-  note.textContent = "Mr. O will let you know when this review is ready!";
+  note.textContent = "Mr. O will let you know when this is ready!";
   btn.insertAdjacentElement('afterend', note);
 })();
 
@@ -2217,11 +3231,44 @@ if (window.SpotSync) SpotSync.init({
   site: 'sbac-place-value-fiab-review', key: STORAGE_KEY, url: SHEET_URL, app,
   who: () => loggedInName,
   skip: () => SHARE_MODE || reviewMode,
-  usable: s => Array.isArray(s.currentBank) && s.currentBank.length > 0,
-  // finished parts follow the student too (Marcos 11/12: "Make finished parts and unlocks follow kids across computers next?" → "Yes, build it")
-  records: [{ key: SCORES_KEY }],
-  refresh: name => applyFormLocks(name)
+  usable: s => Array.isArray(s.currentBank) && s.currentBank.length > 0
 });
+
+/* ── TESTS ARE TAKEN AT SCHOOL (Marcos 11/12/2026: "allow the kids to do the reviews only and make all of those [tests]
+   off limits" at home → "I like your time idea") ──
+   school-clock.js (the same file on every test site) says whether it is the school day: Monday–Friday, 8:40 AM–3:10 PM
+   (12:50 PM on early-dismissal days), by the clock of the site's own address, not the computer's. Outside it
+   Test A and Test B (and their retakes) are shut — each button reads "At school only" — and a test started at
+   school waits for the next school day (its Resume button is shut, with a note). The Warm Up and the Review stay open at home. A
+   test already on the screen at 3:10 goes on. The guest view (?share=), Try it and Teacher Access are never shut. */
+const SCHOOL_NOTE = 'You finish the test at school. It opens on school days from 8:40 to 3:10.';
+function atSchoolNow() { return !window.SchoolClock || SchoolClock.atSchool(); }
+function schoolOnly(form) { return !SHARE_MODE && isTest(form) && testFlag(form) && !atSchoolNow(); }
+// The "Welcome back" box: a saved TEST outside the school day — Resume shut, a note under it
+function markSchoolResume() {
+  const rc = document.getElementById('resume-container');
+  const btn = rc && rc.querySelector('.resume-btn');
+  if (!btn) return;
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { data = null; }
+  const shut = !!data && !rc.classList.contains('hidden') && schoolOnly(data.currentForm);
+  btn.disabled = shut;
+  btn.classList.toggle('locked', shut);
+  let note = document.getElementById('resume-school-note');
+  if (shut && !note) {
+    note = document.createElement('p');
+    note.id = 'resume-school-note';
+    note.className = 'locked-note';
+    note.textContent = '🏫 ' + SCHOOL_NOTE;
+    btn.insertAdjacentElement('afterend', note);
+  } else if (!shut && note) note.remove();
+}
+function applySchoolLock() {
+  if (loggedInName && !SHARE_MODE) applyFormLocks(loggedInName);
+  markSchoolResume();
+}
+if (window.SchoolClock) SchoolClock.whenKnown(applySchoolLock);
+setInterval(applySchoolLock, 30000);
 
 /* the teacher/admin guest link (share.js, Marcos 11/13): its 🧑‍🏫 Teacher / admin guest button opens the Teacher screen, no PIN */
 if (window.SHARE_TEACHER) window.SHARE_OPEN_TEACHER = () => app.openTeacher();

@@ -1,14 +1,13 @@
 /* ═══════════════════════════════════════════════════════
-   SBAC FIAB REVIEW · Place Value & Multidigit Whole Numbers
-   style.css — Module 1 Review stylesheet, re-themed blue
-   (so it reads as an SBAC practice site, not Module 1) and
-   extended with grid / entry / symbol-pad item styles.
+   SBAC IAB PRACTICE · NUMBER AND OPERATIONS IN BASE TEN · style.css
+   (Math Module 4's look; the SBAC item types and the kid text sizes are at the end of this file.)
+   Color palette: Violet / Blue (Module 1 and the rounding sites are orange)
 ═══════════════════════════════════════════════════════ */
 :root {
-  --primary:      #1d4ed8;
-  --primary-dark: #1e3a8a;
-  --secondary:    #fbbf24;
-  --secondary-dk: #d99e09;
+  --primary:      #5b3cc4;
+  --primary-dark: #3b2491;
+  --secondary:    #f39c12;
+  --secondary-dk: #c49f0a;
   --teal:         #1abc9c;
   --teal-dark:    #148f77;
   --card-bg:      #ffffff;
@@ -25,7 +24,7 @@
 
 body {
   font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, #5b3cc4 0%, #2e86de 100%);
   color: var(--text);
   margin: 0; padding: 0;
   line-height: 1.6;
@@ -59,111 +58,6 @@ h1 {
   font-size: 0.88rem;
   margin: -14px 0 26px;
   letter-spacing: 0.5px;
-}
-
-/* ── WELCOME: PLACE-VALUE HERO ─────────────────────── */
-.pv-hero {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;   /* every place card is the same height */
-  gap: 5px;
-  margin: 18px 0 22px;
-  flex-wrap: nowrap;
-}
-.pv-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 5px;
-  border-radius: 12px;
-  padding: 10px 7px 8px;
-  min-width: 56px;
-  color: white;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.18);
-  animation: pvDrop 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-/* Deepest place = deepest blue, stepping lighter down to the ones.
-   The range stops at #2563eb: every card stays dark enough for the
-   digits AND the small place labels to be white at 4.5:1 or better,
-   so all six numbers read as one colour. */
-.pv-col.p6 { background:#172554; animation-delay:0.00s; }
-.pv-col.p5 { background:#1e3a8a; animation-delay:0.06s; }
-.pv-col.p4 { background:#1e40af; animation-delay:0.12s; }
-.pv-col.p3 { background:#1d4ed8; animation-delay:0.20s; }
-.pv-col.p2 { background:#2054d6; animation-delay:0.26s; }
-.pv-col.p1 { background:#2563eb; animation-delay:0.32s; }
-
-@keyframes pvDrop {
-  from { opacity: 0; transform: translateY(-14px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pv-col { animation: none; }
-}
-
-.pv-digit { font-size: 2rem; font-weight: bold; line-height: 1; }
-.pv-place {
-  font-size: 0.52rem;
-  line-height: 1.25;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.92;
-  text-align: center;
-  /* reserve two lines so one-word places match two-word ones */
-  min-height: 2.5em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.pv-comma {
-  align-self: flex-start;   /* sits on the digits, not the labels */
-  font-size: 2rem;
-  font-weight: bold;
-  color: var(--primary);
-  margin: 10px 1px 0;
-}
-
-.welcome-lead {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: var(--primary);
-  margin: 0 0 16px;
-}
-
-.pv-chips {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.pv-chip {
-  border-radius: 20px;
-  padding: 6px 15px;
-  font-size: 0.85rem;
-  font-weight: bold;
-  border: 2px solid;
-}
-.pv-chip.c1 { background:#eff6ff; border-color:#93c5fd; color:#1e40af; }
-.pv-chip.c2 { background:#eef2ff; border-color:#a5b4fc; color:#3730a3; }
-.pv-chip.c3 { background:#ecfdf5; border-color:#6ee7b7; color:#065f46; }
-.pv-chip.c4 { background:#fff7ed; border-color:#fdba74; color:#9a3412; }
-
-.welcome-note {
-  font-size: 0.85rem;
-  color: #8a93a3;
-  margin: 0 0 22px;
-}
-
-@media (max-width: 600px) {
-  .pv-hero { gap: 3px; }
-  .pv-col  { min-width: 42px; padding: 8px 4px 6px; border-radius: 9px; }
-  .pv-digit { font-size: 1.4rem; }
-  .pv-place { font-size: 0.4rem; }
-  .pv-comma { font-size: 1.4rem; margin: 8px 1px 0; }
-  .welcome-lead { font-size: 1.05rem; }
-  .pv-chip { font-size: 0.76rem; padding: 5px 11px; }
 }
 
 /* ── FRACTIONS ─────────────────────────────────────── */
@@ -217,6 +111,17 @@ h1 {
 .start-btn.locked:hover { transform: none; box-shadow: 0 5px 0 #566573 !important; }
 
 .form-btn-sub { font-size: 0.65em; font-weight: normal; opacity: 0.88; }
+
+/* Same colors as the rounding sites: Practice A green, Practice B teal, Review blue; the Test keeps the site's violet */
+.start-btn.review-btn { background: #2e86c1; box-shadow: 0 5px 0 #1f618d; }
+.start-btn.review-btn:hover { box-shadow: 0 8px 0 #1f618d; }
+#review-card .step-label { color: #2e86c1; }
+.start-btn.practice-b-btn { background: #16a085; box-shadow: 0 5px 0 #0e6655; }
+.start-btn.practice-b-btn:hover { box-shadow: 0 8px 0 #0e6655; }
+#practice-b-card .step-label { color: #138d75; }
+.practice-b-dir    { background: #e8f8f5; border-color: #76d7c4; }
+.practice-b-dir h3 { color: #117864; }
+.form-note { margin: 4px 0 0; text-align: center; font-size: 0.86rem; color: #555; }
 
 .score-btn {
   background: var(--secondary);
@@ -392,8 +297,6 @@ h1 {
 .form-dir h3  { color: #2471a3; }
 .attempts-dir { background: #fde8f0; border-color: #f48fb1; }
 .attempts-dir h3 { color: #ad1457; }
-.types-dir   { background: #eef2ff; border-color: #a5b4fc; }
-.types-dir h3 { color: #4338ca; }
 .read-dir    { background: #fff8e7; border-color: #ffc107; }
 .read-dir h3  { color: #856404; }
 .soak-dir    { background: #e8f8f8; border-color: #76d7c4; }
@@ -410,7 +313,6 @@ h1 {
   margin-top: 8px;
 }
 .chip-amber  { background: #fff3cd; border: 2px solid #ffc107; color: #856404; }
-.chip-blue   { background: #e0e7ff; border: 2px solid #6366f1; color: #3730a3; }
 .chip-teal   { background: #d1ecf1; border: 2px solid #17a2b8; color: #0c5460; }
 .chip-green  { background: #e2f4d3; border: 2px solid #8bc34a; color: #3d6b14; }
 
@@ -588,13 +490,12 @@ button.answer-btn {
   line-height: 1.8;
 }
 button.answer-btn:hover:not(:disabled) {
-  background: #eff6ff;
+  background: #fef5e7;
   border-color: var(--primary);
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 #93c5fd;
+  box-shadow: 0 6px 0 #f0a500;
 }
-button.answer-btn.selected,
-button.answer-btn.selected:hover:not(:disabled) { background: #fff9c4; border-color: #f9a825; border-width: 3px; font-weight: bold; box-shadow: 0 4px 0 #f57f17; }
+button.answer-btn.selected  { background: #fff9c4; border-color: #f9a825; border-width: 3px; font-weight: bold; box-shadow: 0 4px 0 #f57f17; }
 button.answer-btn:disabled  { cursor: not-allowed; opacity: 0.78; }
 button.answer-btn.locked-choice { background: var(--locked-bg); color: #999; cursor: not-allowed; border-color: #ccc; transform: none; box-shadow: none; }
 button.answer-btn.correct   { background: #d4edda; border-color: #28a745; color: #155724; box-shadow: 0 4px 0 #28a745; }
@@ -723,198 +624,175 @@ button.answer-btn.incorrect { background: #f8d7da; border-color: #dc3545; color:
   #final-percent { font-size: 3.5rem; }
 }
 
-/* ═══════════════════════════════════════════════════════
-   SBAC ITEM TYPES
-═══════════════════════════════════════════════════════ */
-
-/* ── TRUE/FALSE · YES/NO GRID ──────────────────────── */
-.tf-grid {
-  border: 3px solid #d7e3f8;
-  border-radius: 14px;
-  overflow: hidden;
-  background: white;
-}
-.tf-row {
-  display: flex;
-  align-items: stretch;
-  border-bottom: 2px solid #e8eefb;
-}
-.tf-row:last-child { border-bottom: none; }
-
-.tf-head {
-  background: #eff6ff;
-  font-weight: bold;
-  color: var(--primary);
-}
-.tf-head .tf-col {
-  padding: 10px 4px;
-  font-size: 0.95rem;
-  letter-spacing: 0.5px;
-}
-
-.tf-statement {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  min-width: 0;
-}
-.tf-text { line-height: 1.7; word-break: break-word; }
-
-.tf-col {
-  width: 108px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-left: 2px solid #e8eefb;
-  padding: 8px;
-}
-
-button.grid-cell {
-  width: 100%;
-  min-height: 46px;
-  background: white;
-  border: 3px solid #e0e0e0;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 0.98rem;
-  font-weight: bold;
-  color: var(--primary);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-button.grid-cell:hover:not(:disabled) { background: #eff6ff; border-color: var(--primary); }
-/* the chosen answer must stay visibly chosen even while hovered —
-   :hover outranks a bare .selected rule on specificity */
-button.grid-cell.selected,
-button.grid-cell.selected:hover:not(:disabled) { background: #fff9c4; border-color: #f9a825; color: #5a3000; font-weight: bold; }
-button.grid-cell:disabled  { cursor: not-allowed; opacity: 0.85; }
-button.grid-cell.locked-choice { background: var(--locked-bg); color: #999; border-color: #ccc; cursor: not-allowed; }
-button.grid-cell.correct   { background: #d4edda; border-color: #28a745; color: #155724; }
-button.grid-cell.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; }
-
-/* ── TYPED NUMERIC ENTRY ───────────────────────────── */
-.entry-box {
-  background: #f7faff;
-  border: 3px solid #d7e3f8;
-  border-radius: 14px;
-  padding: 18px 20px;
-  text-align: center;
-}
-.entry-label {
-  display: block;
-  font-weight: bold;
-  color: var(--primary);
-  margin-bottom: 10px;
-  font-size: var(--fs);
-}
-input.entry-input {
-  width: 100%;
-  max-width: 320px;
-  padding: 14px 16px;
-  border: 3px solid #cbd5e1;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 1.6rem;
-  font-weight: bold;
-  text-align: center;
-  color: var(--primary);
-  background: white;
-  letter-spacing: 1px;
-}
-input.entry-input:focus { outline: none; border-color: var(--primary); background: #f0f6ff; }
-input.entry-input:disabled { background: var(--locked-bg); color: #999; cursor: not-allowed; }
-input.entry-input.locked-choice { background: var(--locked-bg); color: #999; border-color: #ccc; }
-input.entry-input.correct   { background: #d4edda; border-color: #28a745; color: #155724; }
-input.entry-input.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; }
-.entry-note { margin-top: 10px; font-size: 0.8rem; color: #8a93a3; }
-
-/* ── ◻ PLACEHOLDER IN THE QUESTION STEM ────────────── */
-/* No side margin: the comparison stems already carry real spaces
-   around the box, while the missing-digit stems ("58,◻43") need it
-   tight against the digits — it IS the hundreds digit there. */
-.cmp-box {
-  display: inline-block;
-  font-size: 1.45em;
-  line-height: 1;
-  vertical-align: -0.12em;
-  color: var(--primary);
-}
-
-/* ── < > = COMPARISON PAD ──────────────────────────── */
-.sym-pad {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-button.answer-btn.sym-btn {
-  flex: 1 1 150px;
-  max-width: 220px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  text-align: center;
-  padding: 16px 10px;
-}
-.sym-glyph { font-size: 2.4rem; font-weight: bold; line-height: 1.1; }
-.sym-word  { font-size: 0.8rem; color: #667; }
-button.answer-btn.sym-btn.correct .sym-word,
-button.answer-btn.sym-btn.incorrect .sym-word { color: inherit; }
-
-/* ── SKILLS TO RETEACH (end screen) ────────────────── */
-.skill-list {
-  text-align: left;
-  background: #eef2ff;
-  border: 2px solid #a5b4fc;
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin: 16px 0;
-}
-.skill-list h3 { margin: 0 0 12px; color: #3730a3; font-size: var(--fs); }
-.skill-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.skill-name  { flex: 0 0 42%; font-size: 0.88rem; font-weight: bold; color: #312e81; }
-.skill-bar-wrap { flex: 1; height: 14px; background: #dbe1ff; border-radius: 7px; overflow: hidden; }
-.skill-bar   { height: 100%; background: linear-gradient(90deg, #6366f1, #a5b4fc); border-radius: 7px; }
-.skill-count { flex: 0 0 74px; text-align: right; font-size: 0.78rem; font-weight: bold; color: #4338ca; }
-.mi-skill { color: #4338ca; }
-
-/* partial credit on a grid — amber, neither right nor wrong */
-.feedback-box.partial { display: block; background: #fff3cd; border-color: #ffc107; color: #856404; }
-
-/* ── INCOMPLETE-ANSWER NUDGE ───────────────────────── */
-.answer-warning {
-  margin-top: 10px;
-  background: #fff3cd;
-  border: 2px solid #ffc107;
-  border-radius: 10px;
-  padding: 8px 14px;
-  color: #856404;
-  font-weight: bold;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-@media(max-width: 600px) {
-  .tf-col { width: 78px; padding: 6px 4px; }
-  button.grid-cell { font-size: 0.86rem; min-height: 42px; }
-  .tf-statement { padding: 8px; font-size: 0.93rem; }
-  input.entry-input { font-size: 1.3rem; }
-  .sym-glyph { font-size: 2rem; }
-}
-
 /* ── CLOSED-TO-STUDENTS LOCK ── */
 .lgs-btn.locked,
 .lgs-btn.locked:hover { background: #b8b8b8; box-shadow: 0 5px 0 #8f8f8f; cursor: not-allowed; transform: none; filter: grayscale(1); }
 .locked-note { color: #888; font-size: 0.95rem; margin: 14px 0 0; }
+
+/* ── PART 2 — WRITTEN (copied from the Module 16 Test) ── */
+.part-badge { display: inline-block; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; border-radius: 8px; padding: 4px 12px; margin-bottom: 6px; }
+.part-dir { background: #f3e8ff; border-color: #c39bd3; }
+.part-dir h3 { color: #6c3483; }
+.written-prompt-card { background: #fff8f3; border: 2px solid #f0a070; border-radius: 14px; padding: 22px; margin-bottom: 22px; }
+.written-prompt-label { font-size: 0.8rem; font-weight: bold; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.written-prompt-type { font-size: 1rem; font-weight: bold; color: #555; margin-bottom: 10px; }
+.written-prompt-text { font-size: 1.05rem; color: #2c3e50; line-height: 1.75; margin-bottom: 10px; background: #fff; border-radius: 8px; padding: 14px 16px; border: 1px solid #e8c4a0; }
+.written-guidance { font-size: 0.9rem; color: #7f8c8d; font-style: italic; margin-bottom: 12px; }
+.written-textarea { width: 100%; min-height: 130px; padding: 12px; font-size: 1rem; border: 2px solid #ddd; border-radius: 10px; font-family: inherit; box-sizing: border-box; resize: vertical; line-height: 1.6; }
+.written-textarea:focus { outline: none; border-color: var(--primary); }
+.word-count-row { font-size: 0.85rem; color: #999; text-align: right; margin-top: 5px; }
+
+/* ── PICTURE UNDER THE QUESTION ── */
+#q-visual:empty { display: none; }
+#q-visual { margin: 4px 0 14px; }
+
+/* ── HINT BOX with its own speaker (10/7) ── */
+.hint-box {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 1rem;   /* 16 px: the kid-text minimum (was 0.9rem = 14.4 px; Web Design Expert 11/13) */ font-weight: 600; color: #555; line-height: 1.5;
+  background: #f0f0f0; border-radius: 8px; padding: 6px 10px; margin-top: 8px;
+}
+.hint-box .hint-speak-btn { font-size: 1rem; min-width: 36px; padding: 4px 8px; background: #fff; }
+/* closed hint: a small optional button — the hint shows only if the student asks */
+.hint-wrap { margin-top: 8px; }
+.hint-reveal-btn {
+  font: inherit; font-size: 0.88rem; font-weight: 700; color: #7a5a00;
+  background: #fff8e1; border: 2px dashed #f0c14b; border-radius: 999px;
+  padding: 5px 14px; cursor: pointer;
+}
+.hint-reveal-btn:hover, .hint-reveal-btn:focus-visible { background: #ffefc2; outline: none; border-style: solid; }
+
+/* ── PART BANNER (10/8) — which part the student is on ── */
+.part-banner {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 1.35rem; font-weight: 900; color: #fff; letter-spacing: .3px;
+  border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.15);
+}
+.part-banner:empty { display: none; }
+.part-banner.pb-practice-a { background: #1e8449; }
+.part-banner.pb-practice-b { background: #117a65; }
+.part-banner.pb-review     { background: #2471a3; }
+.part-banner.pb-quiz       { background: #3b2491; }
+.part-banner .pb-teacher   { font-size: .8rem; font-weight: 700; opacity: .9; }
+
+/* ── DIRECTIONS: paper and pencil ── */
+.paper-dir    { background: #f3efff; border-color: #c4b5f5; }
+.paper-dir h3 { color: #4a2fa8; }
+
+/* ══ MODULE 2 PICTURES (visuals.js) ══════════════════════════ */
+.m2-vis {
+  clear: both;
+  background: #fffdf7;
+  border: 2px solid #e6def7;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  color: #2c3e50;
+}
+.feedback-box .m2-vis { background: #ffffff; }
+.m2-explain { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; justify-content: center; }
+.m2-explain .m2-vis { flex: 1 1 250px; display: flex; align-items: center; justify-content: center; }
+
+/* worked columns: one digit per cell so the places line up */
+.m2-stack { border-collapse: collapse; margin: 0 auto; font-family: "Courier New", Courier, monospace; font-weight: 700; font-size: 1.7rem; line-height: 1.15; }
+.m2-stack td { width: 1.05em; padding: 0; text-align: center; position: relative; }
+.m2-stack td.m2-op { width: 1.3em; text-align: left; color: var(--primary); }
+.m2-stack td.m2-comma::after { content: ","; position: absolute; right: -0.16em; bottom: 0; }
+.m2-stack .m2-marks td { font-size: 0.56em; line-height: 1.5; color: #c0392b; vertical-align: bottom; }
+.m2-stack td.m2-struck { color: #999; text-decoration: line-through; text-decoration-color: #c0392b; text-decoration-thickness: 2px; }
+.m2-stack .m2-bot td { border-bottom: 3px solid #2c3e50; padding-bottom: 2px; }
+.m2-stack .m2-ans td { color: var(--correct-dk); padding-top: 3px; }
+
+/* rectangle / square with labeled sides */
+.m2-rect { display: block; width: 100%; height: auto; max-height: 210px; }
+.m2-rect-shape { fill: #ece6fb; stroke: #3b2491; stroke-width: 4; }
+.m2-rect-label { font: 800 24px "Comic Sans MS", "Comic Sans", Arial, sans-serif; fill: #2c3e50; text-anchor: middle; }
+.m2-rect-side      { text-anchor: start; }
+.m2-rect-side-left { text-anchor: end; }
+.m2-rect-name { font: 700 19px "Comic Sans MS", "Comic Sans", Arial, sans-serif; fill: #3b2491; text-anchor: middle; }
+
+/* bar model: parts on top, total on the bottom (same as the M1–M2 homework) */
+.m2-bar { display: flex !important; align-items: stretch; gap: 10px; font-weight: 800; }
+.m2-bar-labs { display: grid; grid-template-rows: 1fr 1fr; align-items: center; font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: .5px; }
+.m2-bar-box { flex: 1; border: 3px solid #2c3e50; border-radius: 6px; overflow: hidden; min-width: 200px; }
+.m2-bar-top { display: grid; border-bottom: 3px solid #2c3e50; }
+.m2-bar-top div + div { border-left: 3px solid #2c3e50; }
+.m2-bar-top div, .m2-bar-bot { min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; padding: 2px 6px; }
+.m2-bar-ans { background: #d4edda; color: var(--correct-dk); }
+.m2-bar-bot { background: #ece6fb; }
+
+/* lines of work for the estimates */
+.m2-work { display: block !important; text-align: center; font-family: "Courier New", Courier, monospace; font-weight: 700; font-size: 1.25rem; line-height: 1.7; }
+.m2-work-last { border-top: 3px solid #2c3e50; margin-top: 4px; padding-top: 4px; color: var(--correct-dk); }
+
+@media(max-width: 600px) {
+  .m2-stack { font-size: 1.35rem; }
+  .m2-work  { font-size: 1.05rem; }
+}
+
+/* ══ HELP FOR STUDENTS WHO ARE STUCK (10/10) ═════════════════ */
+/* Step 1 — Practice (green, like the rounding sites' Practice A) */
+.start-btn.practice-a-btn { background: #27ae60; box-shadow: 0 5px 0 #1e8449; }
+.start-btn.practice-a-btn:hover { box-shadow: 0 8px 0 #1e8449; }
+#practice-a-card .step-label { color: #1e8449; }
+.practice-a-dir    { background: #eafaf1; border-color: #82e0aa; }
+.practice-a-dir h3 { color: #1e8449; }
+.words-dir    { background: #eef6ff; border-color: #9cc5f0; }
+.words-dir h3 { color: #1f5f99; }
+
+/* the mistake, named, inside the feedback */
+.slip-note { display: block; overflow: hidden; margin: 6px 0; padding: 6px 10px; border-left: 5px solid #e67e22; background: #fff7ec; color: #6b3d00; font-weight: 700; border-radius: 6px; }
+
+/* "try one like it" strip */
+.twin-note { background: #fff4d6; border: 2px solid #f0b429; color: #6b4a00; border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; text-align: center; font-size: 1.02rem; }
+.mi-twin { margin-top: 6px; font-size: 0.88rem; font-weight: 700; }
+.mi-twin.right { color: var(--correct-dk); }
+.mi-twin.wrong { color: var(--danger); }
+
+/* word help: a button per math word, and the card it opens */
+#q-words:empty { display: none; }
+#q-words { margin: 2px 0 12px; }
+.word-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.word-label { font-size: 0.9rem; font-weight: 700; color: #555; }
+.word-chip { font: inherit; font-size: 0.95rem; font-weight: 700; color: #1f5f99; background: #eef6ff; border: 2px solid #9cc5f0; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.word-chip:hover, .word-chip:focus-visible { background: #dcecff; outline: none; border-color: #1f5f99; }
+.word-chip.open { background: #1f5f99; color: #fff; border-color: #1f5f99; }
+.word-card { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; background: #f5faff; border: 2px solid #9cc5f0; border-radius: 12px; padding: 10px 12px; color: #2c3e50; }
+.word-card-text { flex: 1; font-size: 1rem; line-height: 1.6; }
+.word-card-ex { margin-top: 4px; color: #444; }
+.word-card .m2-vis { margin-top: 8px; max-width: 360px; }
+.word-close { font: inherit; font-weight: 800; background: none; border: none; color: #777; cursor: pointer; padding: 2px 6px; }
+
+/* pictures under a question: the "?" where the answer goes, the missing part of the bar model */
+.m2-stack .m2-ask td { color: var(--primary); }
+.m2-bar-ask { background: repeating-linear-gradient(45deg, #fff, #fff 6px, #f1edfb 6px, #f1edfb 12px); color: var(--primary); font-size: 1.3rem !important; }
+#q-visual .m2-vis { max-width: 520px; margin-left: auto; margin-right: auto; }
+
+/* ── LISTEN, THEN NEXT (10/11): after a miss, one big Listen button; Next waits for it ── */
+.listen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 4px; clear: both; }
+.listen-btn { font: inherit; font-size: 1.15rem; font-weight: 800; color: #fff; background: #c0392b; border: none; border-radius: 14px; padding: 12px 26px; cursor: pointer; box-shadow: 0 4px 0 #922b21; }
+.listen-btn:hover { transform: translateY(-1px); }
+.listen-btn.playing { background: #7f8c8d; box-shadow: 0 4px 0 #566573; cursor: default; }
+.listen-btn:disabled { background: #b0b7ba; box-shadow: 0 4px 0 #8a9194; cursor: not-allowed; }
+.listen-btn.heard { font-size: 0.9rem; padding: 6px 14px; background: #fff; color: #2c3e50; border: 2px solid #c8d0d3; box-shadow: none; }
+/* The Listen to tap pulses (Marcos 11/4: "shouldnt this pulse"), like the next step on his other sites: a soft ring
+   breathes out every 2 s while it waits for a tap (and "✅ I read it"); never while it plays, and not once it is heard.
+   A device set to reduce motion gets a steady ring. */
+@keyframes listen-pulse {
+  0%, 100% { box-shadow: 0 4px 0 #922b21, 0 0 0 0 rgba(192, 57, 43, 0.55); }
+  50%      { box-shadow: 0 4px 0 #922b21, 0 0 0 12px rgba(192, 57, 43, 0); }
+}
+.listen-btn:not(.playing):not(.heard):not(:disabled) { animation: listen-pulse 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .listen-btn:not(.playing):not(.heard):not(:disabled) { animation: none; box-shadow: 0 4px 0 #922b21, 0 0 0 4px rgba(192, 57, 43, 0.45); }
+}
+/* Only a 🔊 that must be pressed to go on gets attention (Marcos 11/4: "i dont think these need to glow unless it
+   has to be pressed in order to advance"): the 🔊 on the directions, question, choices, hint, word cards and
+   feedback are a choice, so they stay plain. */
+.listen-note { font-size: 1.05rem;   /* ≥ 16 px (kid text size; was 0.95rem = 15.2 px) */  font-weight: 700; color: #6b3d00; }
+.listen-dir    { background: #fdecea; border-color: #f1a9a0; }
+.listen-dir h3 { color: #922b21; }
 
 /* Finish screen (Marcos 10/14): Sign Out is quieter than the main buttons, and each button says where it goes */
 .signout-btn { background:none; border:2px solid #ccc; border-radius:10px; color:#666; font-family:inherit;
@@ -922,9 +800,71 @@ button.answer-btn.sym-btn.incorrect .sym-word { color: inherit; }
 .signout-btn:hover { border-color:#999; color:#333; }
 .signout-sub { display:block; font-size:0.8rem; font-weight:600; color:#888; margin-top:2px; }
 
+/* ══ WARM-UP (Marcos 10/15) ══════════════════════════════════
+   The worked example ("watch") sits in a calm blue box with the Listen button;
+   in a step-by-step problem the place being worked is shaded, and its answer is the "?". */
+.part-banner.pb-warm-up { background: #d35400; }
+.feedback-box.teach-box { display: block; background: #eef5ff; border-color: #7fb0ec; color: #1d3557; }
+.watch-tag { display: inline-block; background: #d35400; color: #fff; font-size: .8em; font-weight: 800; border-radius: 8px; padding: 2px 10px; margin-right: 6px; vertical-align: middle; }
+.m2-stack td.m2-now { background: #fff1c2; border-radius: 4px; }
+.m2-stack .m2-step td { color: var(--correct-dk); }
+.m2-stack .m2-step td.m2-now { color: var(--primary); }
+.start-btn.warm-up-btn { background: #e67e22; box-shadow: 0 5px 0 #a04000; }
+.start-btn.warm-up-btn:hover { box-shadow: 0 8px 0 #a04000; }
+.warm-up-dir    { background: #fff4e8; border-color: #f5c08a; }
+.warm-up-dir h3 { color: #a04000; }
+.teach-box .watch-line { margin: 0 0 8px; }
+.teach-box .watch-sum { font-weight: 700; }
+
+/* ══ MODULE 3: times as many bar model (Marcos's frame) ══════ */
+.m3-mult { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; font-weight: 800; }
+.m2-explain .m3-mult { display: grid !important; }
+.m3-who { justify-self: end; text-align: right; color: #1f3a8a; border-bottom: 2px solid #3fa9dc; padding: 0 4px 2px; max-width: 7.5em; font-size: 0.95rem; line-height: 1.2; min-width: 2.5em; min-height: 1.2em; }
+.m3-who-empty { border-bottom: none; min-width: 0; padding: 0; }
+.m3-row { display: flex; }
+.m3-cell { flex: 0 1 auto; width: 2.7em; min-width: 1.5em; height: 2.3em; border: 3px solid #2c3e50; margin-left: -3px; display: flex; align-items: center; justify-content: center; background: #fff; font-size: 1.1rem; padding: 0 4px; }
+.m3-cell:first-child { margin-left: 0; }
+.m3-cell.m3-ask { color: var(--primary); }
+.m3-cell.m3-more { background: #fde9c8; }
+.m3-cell.m3-long { width: 9em; background: #ece6fb; }
+.m3-botwrap { display: inline-block; justify-self: start; max-width: 100%; }
+.m3-brk { height: 10px; border: 3px solid #2c3e50; border-top: none; margin-top: 3px; }
+.m3-brk-lab { text-align: center; margin-top: 2px; font-size: 1.05rem; }
+.m3-brk-lab.m3-ans { color: var(--correct-dk); }
+.m3-legend { grid-column: 1 / -1; font-size: 0.85rem; color: #8a5a00; text-align: center; font-weight: 700; }
+/* Marcos's class words on the help parts (11/6): smaller number = the top box, larger number = the total for the
+   bottom bar, and the worked equation's factor 1 (groups) · factor 2 (in each group) · product (total) */
+.m3-tag { align-self: center; margin-left: 10px; font-size: 0.8rem; font-weight: 700; color: #6b4f00; background: #fff3cd; border: 1px solid #f0d68a; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.m3-tag-total { display: inline-block; margin: 4px 0 0; }
+.m3-groups .m3-tag-total { justify-self: start; }
+.m3-strip { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; justify-self: start; }
+.m3-f { display: flex; flex-direction: column; align-items: center; min-width: 3.6em; line-height: 1.15; }
+.m3-f b { font-size: 1.3rem; }
+.m3-f span { font-size: 0.72rem; font-weight: 700; color: #555; }
+.m3-f span:nth-of-type(1) { color: #1f3a8a; }
+.m3-f.m3-ans b { color: var(--correct-dk); }
+.m3-op { font-size: 1.3rem; padding-top: 1px; }
+@media (max-width: 480px) { .m3-tag { font-size: 0.72rem; margin-left: 6px; } .m3-f { min-width: 3em; } .m3-f span { font-size: 0.66rem; } }
+@media (max-width: 480px) { .m3-cell { font-size: 0.95rem; padding: 0 2px; } .m3-who { max-width: 5em; font-size: 0.85rem; } }
+/* Pre-Warm-Up: equal groups of dots (visuals.js groupsHTML, Marcos 11/6) */
+.m3-groups { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: center; font-weight: 800; }
+.m2-explain .m3-groups { display: grid !important; }
+.m3-g-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.m3-g-loose { gap: 7px; max-width: 18em; }
+.m3-grp { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px; width: 4.4em; min-height: 4.4em; padding: 8px; border: 3px solid #2c3e50; border-radius: 50%; background: #fff; }
+.m3-grp.m3-more { background: #fde9c8; }
+.m3-grp-q { font-size: 1.5rem; color: var(--primary); }
+.m3-dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: #e67e22; }
+.m3-g-loose .m3-dot { width: 0.9em; height: 0.9em; }
+.m3-g-lab { font-size: 1.1rem; }
+.m3-g-lab.m3-ans { color: var(--correct-dk); }
+.start-btn.pre-warm-up-btn { background: #b9770e; box-shadow: 0 5px 0 #7e5109; }
+.start-btn.pre-warm-up-btn:hover { box-shadow: 0 8px 0 #7e5109; }
+.part-banner.pb-pre-warm-up { background: #9c640c; }
+
 /* ═══════════════════════════════════════════════════════
-   TEACHER SCREEN (Marcos 11/8: "update the sbac reviews" — the Teacher screen of 10/28): a form, then 👀 Try it as
-   a student or ✅ Answer key. The same look as the Teacher screens on Math Module 2 and 3, the Lab and Parts of Speech HQ.
+   TEACHER SCREEN (the Lab's screen, 10/30): a part, a version, then 👀 Try it as a student, ✅ Answer key, 🖥️ Slide
+   Mode. The same look as the Lab's and Parts of Speech HQ's Teacher screens.
 ═══════════════════════════════════════════════════════ */
 .t-bar { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; background: #fff3cd; border: 2px solid #ffc107;
          border-radius: 12px; padding: 8px 14px; margin-bottom: 14px; color: #856404; font-weight: 700; }
@@ -962,10 +902,11 @@ body.teach-on { padding-bottom: 64px; }
 #teach-jump { font: inherit; font-weight: 400; max-width: 260px; min-width: 0; padding: 4px 6px; border-radius: 8px; border: 1px solid #d4a106; background: #fff; color: #5c4703; }
 .teach-bar button:disabled { opacity: 0.4; cursor: default; }
 
-/* ✅ Answer key: one block per question, the right answer in green, and why */
+/* ✅ Answer key: one block per question, the right answer in green, why with the worked picture */
 .key-q { border: 1px solid #e3e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; break-inside: avoid; }
 .key-where { font-size: 0.85rem; color: #666; margin: 0 0 4px; }
 .key-ask { font-weight: 700; margin: 4px 0 8px; }
+.key-pic { margin: 6px 0; }
 .key-note { color: #555; font-size: 0.9rem; margin: 0 0 8px; }
 .key-choices { margin: 8px 0; padding-left: 22px; list-style: disc; }
 .key-choices li { margin: 4px 0; }
@@ -989,14 +930,324 @@ body.teach-on { padding-bottom: 64px; }
   body.key-printing .container { box-shadow: none; padding: 0; margin: 0; max-width: none; }
 }
 
+/* 🖥️ Slide Mode: the worked examples, big, for the desk or the board — never a question a child is scored on.
+   The set-up picture first, one step per tap, the worked picture with the last step. */
+body.slides-active .container { max-width: 1100px; margin: 0.6rem auto; padding: 1rem 1.6rem 0.4rem; }
+body.slides-active .container > h1, body.slides-active .container > .welcome-sub { display: none; }   /* the slide gets the room */
+.sl-bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; background: #fff3cd; border: 2px solid #ffc107;
+          border-radius: 12px; padding: 8px 14px; margin-bottom: 14px; color: #856404; font-weight: 700; }
+.sl-title { flex: 1 1 auto; font-size: 1.05rem; }
+.sl-count { font-size: 1rem; white-space: nowrap; }
+.sl-go { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+#sl-jump { font-family: inherit; font-size: 0.95rem; padding: 5px 8px; border-radius: 8px; border: 1px solid #d4b106;
+           background: #fff; color: #5c4703; max-width: 230px; min-width: 0; }
+.sl-step { background: #fff; border: 1px solid #d4b106; border-radius: 8px; padding: 4px 10px; font: inherit; font-weight: 700; color: #5c4703; cursor: pointer; }
+.sl-step:disabled { opacity: 0.4; cursor: default; }
+.sl-exit { background: none; border: 1px solid #ffc107; border-radius: 8px; padding: 5px 12px; font: inherit; font-weight: 700;
+           color: #856404; cursor: pointer; }
+.sl-where { display: inline-block; background: #e8f5f2; color: var(--primary); font-weight: 700; font-size: 0.95rem;
+            border-radius: 999px; padding: 3px 14px; margin: 0 0 6px; }
+.sl-h { font-size: 1.7rem; color: var(--primary); margin: 4px 0 10px; }
+.sl-pic { margin: 12px 0; font-size: 1.3rem; }
+.sl-pic .m2-explain { font-size: inherit; }
+.sl-steps { margin: 10px 0 0; padding-left: 1.6em; }
+.sl-line { font-size: 1.45rem; line-height: 1.55; margin: 8px 0; color: #1a2a44; scroll-margin-bottom: 96px; }
+.sl-line.sl-new { animation: sl-in 0.25s ease-out; }
+.sl-line.sl-ans { font-weight: 800; color: #1e7e46; }
+@keyframes sl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sl-line.sl-new { animation: none; } }
+.sl-nav { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 12px; padding: 12px 0 4px;
+          background: linear-gradient(rgba(255,255,255,0), #fff 30%); margin-top: 10px; }
+.sl-nav .action-btn { min-width: 150px; font-size: 1.15rem; }
+.sl-nav .action-btn:disabled { opacity: 0.45; cursor: default; }
+.sl-pic .m3-cell { font-size: 1.7rem; }
+.sl-pic .m3-who { font-size: 1.35rem; max-width: 9em; }
+.sl-pic .m3-brk-lab { font-size: 1.6rem; }
+.sl-pic .m3-legend { font-size: 1.1rem; }
+.sl-pic .m3-tag { font-size: 1.05rem; }
+.sl-pic .m3-f b { font-size: 1.7rem; }
+.sl-pic .m3-f span { font-size: 0.95rem; }
 
-/* the answer key's extras on these reviews: a True/False grid, each story's title, an excerpt, the written answer's checklist */
-.key-grid { border-collapse: collapse; margin: 8px 0; }
-.key-grid th, .key-grid td { border: 1px solid #d6dde8; padding: 6px 10px; text-align: left; }
+/* ═══════════════════════════════════════════════════════
+   WELCOME (Marcos 11/4: "these words seem too blah" · "It needs to look better visually"): a real bar model,
+   one big idea, the five steps in their part colors. Lexend + Andika, the fonts of the newer class sites.
+═══════════════════════════════════════════════════════ */
+h1, .welcome-sub { font-family: "Lexend", "Comic Sans MS", sans-serif; }
+h1 { font-weight: 800; letter-spacing: 0.3px; }
+.container > h1 { font-size: 2.05rem; margin-bottom: 4px; }
+.container > .welcome-sub { font-size: 1.02rem; color: #6b6585; }
+.wp { text-align: center; padding: 6px 0 22px; }
+.wp-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: center; margin: 6px 0 22px; text-align: left; }
+/* the picture: small, soft, a little tilted — decoration, not a question */
+.wp-hero { grid-template-columns: auto minmax(0, 1fr); justify-content: center; gap: 26px; max-width: 560px; margin: 10px auto 30px; }
+.wp-art { display: inline-grid; gap: 6px; padding: 12px 14px 10px; background: #f6f3ff; border-radius: 14px; transform: rotate(-3deg);
+          box-shadow: 0 3px 10px rgba(91, 60, 196, 0.12); font-family: "Lexend", sans-serif; }
+.wp-art-row { display: flex; align-items: flex-start; gap: 6px; }
+.wp-art-who { width: 2.4em; text-align: right; font-size: 0.7rem; font-weight: 600; color: #8a84a3; padding-top: 3px; }
+.wp-art-boxes { display: inline-grid; grid-template-columns: repeat(3, auto); }
+.wp-art-box { width: 30px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600;
+              border: 2px solid #fff; border-radius: 5px; }
+.wp-a { background: #d9cff9; color: #5b3cc4; }
+.wp-b { background: #cfe3fa; color: #2471a3; }
+.wp-art-brk { grid-column: 1 / -1; margin-top: 2px; border: 2px solid #b9b2d6; border-top: none; height: 6px; border-radius: 0 0 4px 4px;
+              position: relative; font-size: 0; }
+.wp-art-brk::after { content: "?"; position: absolute; left: 50%; top: 5px; transform: translateX(-50%); font-size: 0.8rem; font-weight: 700; color: #8a84a3; }
+.wp-art { padding-bottom: 20px; }
+.wp-big { font-family: "Lexend", sans-serif; font-weight: 600; font-size: 1.3rem; line-height: 1.3; margin: 0 0 8px; color: #3d3854; }
+.wp-line { font-family: "Andika", "Comic Sans MS", sans-serif; font-size: 1.05rem; line-height: 1.55; color: #5a5470; margin: 0; }
+.wp-line b { color: #3d3854; }
+.wp-path { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; padding: 0; margin: 0 0 6px; counter-reset: none; }
+.wp-step { display: inline-flex; align-items: center; gap: 6px; font-family: "Lexend", sans-serif; font-weight: 600; font-size: 0.95rem;
+           color: #fff; border-radius: 999px; padding: 6px 14px 6px 6px; position: relative; }
+.wp-step + .wp-step::before { content: "›"; position: absolute; left: -7px; top: 50%; transform: translate(-50%, -52%); color: #9a93b5; font-weight: 700; font-size: 1.1rem; }
+.wp-n { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+        background: rgba(255,255,255,0.92); font-weight: 800; font-size: 0.85rem; }
+.wp-s1 { background: #d35400; } .wp-s1 .wp-n { color: #d35400; }
+.wp-s2 { background: #1e8449; } .wp-s2 .wp-n { color: #1e8449; }
+.wp-s3 { background: #117a65; } .wp-s3 .wp-n { color: #117a65; }
+.wp-s4 { background: #2471a3; } .wp-s4 .wp-n { color: #2471a3; }
+.wp-s5 { background: #3b2491; } .wp-s5 .wp-n { color: #3b2491; }
+.wp .lgs-btn { font-family: "Lexend", "Comic Sans MS", sans-serif; font-weight: 700; }
+@media (max-width: 640px) {
+  .wp-hero { grid-template-columns: 1fr; gap: 16px; text-align: center; justify-items: center; }
+  .wp-art { margin: 0 auto; }
+  .wp-step + .wp-step::before { display: none; }
+}
+
+/* At sign-in the parts wait while the sheet is asked for the student's work from other Chromebooks (11/6) */
+.loading-work-note { display: none; text-align: center; font-weight: 800; color: #1f3a8a; margin: 6px 0 10px; }
+#form-select-section.loading-work .loading-work-note { display: block; }
+#form-select-section.loading-work .start-btn { opacity: 0.5; pointer-events: none; }
+
+
+/* ── 🎬 THE LESSON VIDEOS (Marcos 11/13; video.js) ──
+   One video at a time, inside the card: its name, its direction with 🔊 (read first; the video is locked until it
+   is heard), then the video. Help buttons (🎬 Show me / 🎬 Watch how) are plain — no glow (Marcos 11/4: only a
+   button that must be pressed to go on draws attention; the Warm-Up video's own Play pulses, inside the video). */
+#video-host:empty, #video-host-miss:empty { display: none; }
+/* no box around the video (Web Design Expert 11/13: card › box › panel › video, the video crossing two borders); the
+   direction row right above it groups them */
+.video-panel { scroll-margin-top: 64px; margin: 14px 0 6px; padding: 0; background: none; border: 0; }
+.question-header, #feedback { scroll-margin-top: 80px; }
+#question-text.vid-wait .video-show-btn { visibility: hidden; }   /* no help video while a Listen is owed */
+.video-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.video-title { font-weight: 800; font-size: 1.2rem; color: #1d3f8f; }
+.video-close { font: inherit; font-size: 1rem; font-weight: 800; min-height: 44px; padding: 6px 16px; border-radius: 12px;
+  border: 2px solid #8fb3ef; background: #fff; color: #1d3f8f; cursor: pointer; }
+.video-close:hover { background: #eaf2ff; }
+.video-dir { display: flex; align-items: center; gap: 10px; padding: 4px 2px 10px; margin: 0; }
+.video-dir .video-close { margin-left: auto; white-space: nowrap; }
+.video-dir .dir-text { margin: 0; font-size: 1.15rem; font-weight: 700; color: #1d2b33; }
+/* the video's picture is 16:9; under it the player's bar (about 56 px). As big as the screen allows, not just the card
+   (kid text size, 10/9: labels 16 px at least on a Chromebook, 1366 × 650 inside the browser — in the 688 px card a video's
+   labels came out 14 px): the height of the screen less the banner and the direction, never narrower than the card,
+   centred on it. At 1366 × 650 that is 800 px wide (the picture at 0.5 of its size: its smallest labels 16–17 px), and the
+   whole video with its bar fits under the banner. */
+.video-frame-wrap { box-sizing: content-box; position: relative; width: max(100%, min(94vw, calc((100vh - 200px) * 16 / 9)));
+  left: 50%; transform: translateX(-50%); aspect-ratio: 16 / 9; padding-bottom: 58px; border-radius: 14px; overflow: hidden; background: #e2e5e8; }
+.video-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.video-frame-wrap.locked .video-frame { pointer-events: none; }
+.video-frame-wrap.locked::after { content: '🔊 Listen first…'; position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(207, 212, 217, .6); font-size: 1.4rem; font-weight: 800; color: #1d3f8f; }
+.video-show-btn { font: inherit; font-size: 1rem; font-weight: 800; min-height: 44px; margin-left: auto; padding: 6px 16px;
+  border-radius: 999px; border: 2px solid #1e63c4; background: #eaf2ff; color: #1e63c4; cursor: pointer; white-space: nowrap; }
+.video-show-btn:hover { background: #dbe8ff; }
+.video-show-btn[aria-expanded="true"] { background: #1e63c4; color: #fff; }
+.video-offer { margin-top: 12px; }
+.video-offer .video-show-btn { margin-left: 0; }
+.feedback-box.video-box { padding: 0; background: none; border: 0; box-shadow: none; }
+.feedback-box.video-box .video-panel { margin-top: 0; }
+
+/* ═══════════════════════════════════════════════════════
+   SBAC IAB PRACTICE (11/14) — what is new on this site
+═══════════════════════════════════════════════════════ */
+
+/* Welcome picture: a place-value chart of one made-up number (52,816 — on no question and no real test item).
+   Decoration, not a problem to do. */
+.wp-pv { display: inline-grid; grid-template-columns: repeat(5, 3.7em); gap: 4px; padding: 12px 12px 10px; background: #f6f3ff;
+  border-radius: 14px; transform: rotate(-3deg); box-shadow: 0 3px 10px rgba(91, 60, 196, 0.12); font-family: "Lexend", sans-serif; }
+.wp-pv-h { font-size: 0.6rem; font-weight: 600; color: #6b6585; text-align: center; line-height: 1.15; padding: 0 0 2px; align-self: end; min-width: 0; }
+.wp-pv-d { font-size: 1.5rem; font-weight: 800; text-align: center; border-radius: 8px; padding: 2px 0; }
+.wp-pv-d.wp-a { background: #d9cff9; color: #5b3cc4; }
+.wp-pv-d.wp-b { background: #cfe3fa; color: #2471a3; }
+.wp-pv-num { grid-column: 1 / -1; text-align: center; font-size: 0.95rem; font-weight: 700; color: #3d3854; margin-top: 4px; letter-spacing: 1px; }
+
+/* ── KID TEXT SIZE (his standing rule: what a student reads is 21 px or more; small screens do NOT get smaller text) ── */
+h2#question-text { font-size: 1.4rem; line-height: 1.8; }
+button.answer-btn { font-size: 1.3125rem; line-height: 1.6; }
+.feedback-box { font-size: 1.3125rem; }
+.hint-box { font-size: 1.3125rem; }
+.listen-note { font-size: 1.15rem; }
+.word-chip { font-size: 1.1rem; }
+@media (max-width: 600px) {
+  button.answer-btn { font-size: 1.3125rem; padding: 11px 12px; }   /* was 0.95rem on a phone */
+  h2#question-text { font-size: 1.35rem; }
+}
+#confirm-btn, #next-btn { font-size: 1.3125rem; min-height: 54px; }
+
+/* ── SELECT ALL THAT ARE TRUE (type 'ms') — check boxes (from sbac-read-literary-iab-review) ── */
+.ms-item .answer-row button.answer-btn.ms-option { display: flex; align-items: center; gap: 12px; }
+.ms-box { flex: 0 0 auto; width: 30px; height: 30px; border: 3px solid #94a3b8; border-radius: 7px; background: #fff; position: relative; }
+.ms-body { flex: 1 1 auto; min-width: 0; }
+.ms-verdict { flex: 0 0 auto; font-size: 1.05rem; font-weight: 800; white-space: nowrap; }
+.ms-verdict:empty { display: none; }
+button.answer-btn.ms-option.selected .ms-box { border-color: #f57f17; background: #f9a825; }
+button.answer-btn.ms-option.selected .ms-box::after,
+button.answer-btn.ms-option.correct.selected .ms-box::after,
+button.answer-btn.ms-option.incorrect.selected .ms-box::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 22px; line-height: 1; font-weight: 900; color: #fff; }
+button.answer-btn.ms-option.correct .ms-box { border-color: #28a745; background: #28a745; }
+button.answer-btn.ms-option.incorrect .ms-box { border-color: #dc3545; background: #dc3545; }
+/* a true one the student did not pick: shown as the right one (green, dashed) */
+button.answer-btn.ms-option.missed { background: #effaf2; border: 3px dashed #28a745; color: #155724; box-shadow: none; }
+button.answer-btn.ms-option.missed .ms-box { border-color: #28a745; }
+/* a false one left alone: right to skip — plain */
+button.answer-btn.ms-option.skipped { background: #fafafa; color: #555; box-shadow: none; }
+button.answer-btn.ms-option.skipped .ms-verdict { color: #777; font-weight: 700; }
+button.answer-btn.ms-option:disabled { opacity: 1; }
+button.answer-btn.ms-option.selected:disabled:not(.correct):not(.incorrect) { opacity: 0.9; }   /* a test: the picks stay, no marks */
+
+/* ── TRUE / FALSE TABLE (type 'grid') — one big True and one big False button in each row
+   (from sbac-place-value-fiab-review; the statement above the buttons on a narrow screen) ── */
+.tf-grid { display: grid; gap: 12px; }
+.tf-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; background: #fff; border: 3px solid #e0e0e0;
+  border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 0 #e0e0e0; }
+.tf-row.row-right { border-color: #28a745; box-shadow: 0 4px 0 #28a745; }
+.tf-row.row-wrong { border-color: #dc3545; box-shadow: 0 4px 0 #dc3545; }
+.tf-statement { flex: 1 1 250px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tf-statement .choice-speak-btn { align-self: stretch; min-height: 48px; }
+.tf-text { flex: 1 1 auto; min-width: 0; font-size: 1.3125rem; line-height: 1.6; color: #2c3e50; overflow-wrap: anywhere; }
+.tf-mark { flex: 0 0 auto; font-size: 1.5rem; }
+.tf-mark:empty { display: none; }
+.tf-picks { flex: 0 0 auto; display: flex; gap: 10px; }
+button.grid-cell { min-width: 116px; min-height: 56px; padding: 8px 16px; font: inherit; font-size: 1.3125rem; font-weight: 800;
+  color: var(--primary); background: #fff; border: 3px solid #cfd8ea; border-radius: 14px; box-shadow: 0 4px 0 #cfd8ea;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s; }
+button.grid-cell:hover:not(:disabled) { background: #fef5e7; border-color: var(--primary); transform: translateY(-2px); }
+/* the chosen answer stays visibly chosen even while hovered */
+button.grid-cell.selected,
+button.grid-cell.selected:hover:not(:disabled) { background: #fff9c4; border-color: #f9a825; color: #5a3000; box-shadow: 0 4px 0 #f57f17; }
+button.grid-cell:disabled { cursor: not-allowed; }
+button.grid-cell.locked-choice { background: var(--locked-bg); color: #999; border-color: #ccc; box-shadow: none; }
+button.grid-cell.correct   { background: #d4edda; border-color: #28a745; color: #155724; box-shadow: 0 4px 0 #28a745; }
+button.grid-cell.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; box-shadow: 0 4px 0 #dc3545; }
+button.grid-cell.correct.key { border-style: dashed; }   /* the right one in a row the student missed */
+@media (max-width: 600px) {
+  .tf-picks { flex: 1 1 100%; }
+  button.grid-cell { flex: 1 1 0; min-width: 0; }
+}
+
+/* ── TYPE A NUMBER (type 'entry') (from sbac-place-value-fiab-review, bigger) ── */
+.entry-box { background: #f7faff; border: 3px solid #d7e3f8; border-radius: 14px; padding: 16px 18px; text-align: center; }
+.entry-label { display: block; font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 1.3125rem; }
+input.entry-input { width: 100%; max-width: 320px; padding: 10px 16px; border: 3px solid #94a3b8; border-radius: 14px;
+  font-family: inherit; font-size: 2.1rem; font-weight: bold; text-align: center; color: #2c3e50; background: #fff; letter-spacing: 2px; }
+input.entry-input.entry-digit { max-width: 4.6rem; padding: 10px 4px; letter-spacing: 0; }
+input.entry-input:focus { outline: 4px solid #f9a825; outline-offset: 2px; border-color: var(--primary); }
+input.entry-input:disabled { color: #2c3e50; cursor: not-allowed; }
+input.entry-input.locked-choice { background: var(--locked-bg); color: #999; border-color: #ccc; }
+input.entry-input.correct   { background: #d4edda; border-color: #28a745; color: #155724; }
+input.entry-input.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+.entry-warn { display: flex; align-items: center; gap: 10px; max-width: 460px; margin: 12px auto 0; padding: 8px 14px;
+  background: #fff3cd; border: 2px solid #ffc107; border-radius: 12px; }
+.entry-warn .dir-text { margin: 0; font-size: 1.3125rem; font-weight: 800; color: #6b4a00; }
+
+/* ── THE STORE POSTER (visuals.js pricesHTML, pic.kind 'prices') ── */
+#q-visual .nb-poster { max-width: 560px; }
+.nb-poster { background: #fffaf0; border: 3px solid #e9c46a; border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 4px 0 #e9c46a; }
+.nb-poster-title { text-align: center; font-family: "Lexend", "Comic Sans MS", sans-serif; font-weight: 800; font-size: 1.4rem;
+  color: #7a4b00; margin: 0 0 8px; letter-spacing: 0.5px; }
+.nb-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.nb-item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "pic name" "pic price"; align-items: center;
+  column-gap: 8px; background: #fff; border: 2px solid #f0dca8; border-radius: 12px; padding: 6px 10px; }
+.nb-emoji { grid-area: pic; font-size: 1.9rem; line-height: 1; }
+.nb-name { grid-area: name; font-size: 1.3125rem; font-weight: 700; color: #2c3e50; line-height: 1.3; }
+.nb-price { grid-area: price; font-size: 1.3125rem; font-weight: 800; color: #1e7e46; line-height: 1.3; }
+
+/* ── ✅ Answer key: the new kinds ── */
+.key-entry { font-weight: 700; margin: 8px 0; }
+.key-entry.key-right { color: #1e7e46; }
+.key-small { font-size: 0.9rem; color: #555; font-weight: 400; margin: 2px 0; }
+.key-grid { border-collapse: collapse; margin: 8px 0; width: 100%; }
+.key-grid th, .key-grid td { border: 1px solid #d6dde8; padding: 6px 10px; text-align: left; vertical-align: top; }
 .key-grid th { background: #f4f6fa; font-size: 0.9rem; }
 .key-grid td.key-right { color: #1e7e46; font-weight: 700; white-space: nowrap; }
-.key-story { font-size: 1.15rem; color: var(--primary); margin: 18px 0 10px; break-after: avoid; }
-.key-excerpt { margin: 6px 0 8px; padding: 6px 12px; border-left: 4px solid #c5d3ea; background: #f7f9fc; color: #333; font-size: 0.95rem; }
-.key-excerpt p { margin: 4px 0; }
-.key-check { margin: 8px 0 0; padding-left: 4px; list-style: none; }
-.key-check li { margin: 3px 0; }
+.key-row-n { font-weight: 700; color: #666; }
+.key-row-why { font-size: 0.88rem; color: #555; margin-top: 2px; }
+.key-ms { list-style: none; margin: 8px 0; padding: 0; }
+.key-ms li { margin: 6px 0; padding: 4px 8px; border-radius: 8px; }
+.key-ms li.key-right { background: #eefaf1; color: #1e7e46; font-weight: 700; }
+.key-ms li.key-wrong { color: #555; }
+.key-mark { display: inline-block; min-width: 6.5em; font-weight: 800; }
+
+/* the feedback after a miss on a True/False table or a select-all: one note per row / option */
+.feedback-box .slip-note + .slip-note { margin-top: 4px; }
+
+/* the □ for a missing number: the class font has no box, so the fallback drew a tiny one */
+.nb-box { display: inline-block; font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", Arial, sans-serif;
+  font-size: 1.35em; line-height: 1; vertical-align: -0.1em; color: var(--primary); font-weight: 400; }
+/* the poster on a phone: one line per item (picture, name, price), so all six fit in a short column */
+@media (max-width: 600px) {
+  .nb-items { grid-template-columns: 1fr; gap: 6px; }
+  .nb-item { grid-template-columns: auto 1fr auto; grid-template-areas: "pic name price"; padding: 4px 10px; }
+  .nb-emoji { font-size: 1.5rem; }
+  .nb-price { text-align: right; white-space: nowrap; }
+}
+/* select-all on a phone: the verdict ("✅ True") goes under the option, so the words keep their room and the row never
+   runs past the card */
+.answer-row button.answer-btn { min-width: 0; }
+@media (max-width: 600px) {
+  .ms-item .answer-row button.answer-btn.ms-option { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; }
+  .ms-verdict { grid-column: 1 / -1; text-align: right; }
+}
+
+/* ── THE AREA MODEL (visuals.js areaHTML: pic.area / explain.area) — partial products, HMH Module 8 ──
+   The numbers size themselves to the picture's width (container units, set per model so the narrowest column fits):
+   20 px on a Chromebook, smaller on a phone, never under 11 px. */
+.m2-vis.nb-area { display: block; container-type: inline-size; max-width: 560px; margin-left: auto; margin-right: auto; padding: 10px 14px 12px; }
+.m2-explain .m2-vis.nb-area { display: block; }
+.nb-area-grid { display: grid; width: 100%; font-size: clamp(11px, var(--nb-area-fs, 5cqw), 20px); font-weight: 700; color: #2c3e50; }
+.nb-area .nb-area-grid.wrd { display: grid; padding: 0; }
+.nb-area-col { text-align: center; align-self: end; font-size: clamp(15px, 1.15em, 22px); font-weight: 800; color: #1d3557; padding: 0 2px 4px; }
+.nb-area-row { align-self: center; text-align: right; font-size: clamp(15px, 1.15em, 22px); font-weight: 800; color: #1d3557; padding: 0 8px 0 0; }
+.nb-area .nb-area-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; min-width: 0;
+  padding: 0.2em 0.15em; line-height: 1.15; text-align: center; white-space: nowrap; background: var(--tint, #fff);
+  border-right: 2px solid #2c3e50; border-bottom: 2px solid #2c3e50; }
+.nb-area-cell.c0 { border-left: 3px solid #2c3e50; }
+.nb-area-cell.r0 { border-top: 3px solid #2c3e50; }
+.nb-area-cell.cl { border-right-width: 3px; }
+.nb-area-cell.rl { border-bottom-width: 3px; }
+.nb-area-l2 { color: var(--correct-dk); }
+.nb-area-ask { font-size: 1.9em; line-height: 1; color: var(--primary); }
+.nb-area-sum { margin-top: 10px; text-align: center; font-size: clamp(16px, 5.5cqw, 22px); font-weight: 800; color: var(--correct-dk); }
+/* while the question's 🔊 reads it: the whole model, then each cell, then the sum line light up */
+.nb-area .wrd.hl { padding: 0; border-radius: 0; }
+.nb-area .nb-area-grid.hl { background: none; outline: 4px solid #ffe01b; outline-offset: 4px; }
+.nb-area .nb-area-cell.hl { background: #ffe01b; }
+.nb-area .nb-area-sum.hl { background: #ffe01b; border-radius: 6px; }
+
+/* ══ SBAC PRACTICE: PLACE VALUE (the rebuild, 11/19) ══ */
+/* a stem's **cue word** ("Select **True** or **False**", "does **not** round"): bold, as on the real test */
+strong.cue { font-weight: 800; }
+/* ── A SYMBOL (type 'entry', symbol: true): three big buttons < = >, the way the real test's keypad has them, over a
+   one-symbol box that also takes typing ── */
+.sym-pad { display: flex; justify-content: center; gap: 14px; margin: 0 auto 12px; flex-wrap: wrap; }
+button.sym-btn { min-width: 84px; min-height: 72px; padding: 6px 18px; font-family: inherit; font-size: 2.4rem; font-weight: 800;
+  line-height: 1; color: var(--primary); background: #fff; border: 3px solid #cfd8ea; border-radius: 16px; box-shadow: 0 4px 0 #cfd8ea;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s; }
+button.sym-btn:hover:not(:disabled) { background: #fef5e7; border-color: var(--primary); transform: translateY(-2px); }
+button.sym-btn:focus-visible { outline: 4px solid #f9a825; outline-offset: 2px; }
+button.sym-btn.selected,
+button.sym-btn.selected:hover:not(:disabled) { background: #fff9c4; border-color: #f9a825; color: #5a3000; box-shadow: 0 4px 0 #f57f17; }
+button.sym-btn:disabled { cursor: not-allowed; }
+button.sym-btn.locked-choice { background: var(--locked-bg); color: #999; border-color: #ccc; box-shadow: none; }
+button.sym-btn.correct   { background: #d4edda; border-color: #28a745; color: #155724; box-shadow: 0 4px 0 #28a745; }
+button.sym-btn.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; box-shadow: 0 4px 0 #dc3545; }
+@media (max-width: 420px) { button.sym-btn { min-width: 72px; flex: 1 1 0; } }
+/* ✅ the answer key: A–D (the choices never move), what each named mistake hears */
+.key-choices.key-lettered { list-style: none; padding-left: 4px; }
+.key-letter { margin-right: 2px; }
+.key-slips { margin: 4px 0 8px; padding-left: 22px; font-size: 0.92rem; }
+.key-slips li { margin: 3px 0; }
+.key-typed { font-weight: 700; color: #7a2e2e; }
+.key-slips .key-row-why { display: inline; }

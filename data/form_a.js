@@ -1,121 +1,387 @@
-/* ═══════════════════════════════════════════════════════
-   SBAC FIAB REVIEW · Place Value & Multidigit Whole Numbers
-   FORM A — 15 items
-   Item designs replicate the CT FIAB blueprint (4.NBT.1–3):
-   representation translation, out-of-order place-value terms,
-   non-standard regrouping, rounding across three place levels,
-   and one disprove-the-claim counterexample item.
-   All numbers are original — no secure test item is reproduced.
-═══════════════════════════════════════════════════════ */
+/* SBAC Practice: Place Value & Multidigit Whole Numbers — Test A. Written by tools/gen_pv.js; checked by tools/check_pv.js.
+   Every question is new (no number or name from the real test); the order and the wording frames are the real FIAB's. */
 window.FORM_A = [
-
-  { id:"A01", type:"grid",
-    q:"Read each statement. Select True or False for each one.",
-    cols:["True","False"],
-    rows:[
-      { text:"406 = 400 + 60",                                    answer:"False" },
-      { text:"three thousand forty > 3 thousands + 4 ones",       answer:"True"  },
-      { text:"four hundred ninety-nine < five hundred",           answer:"True"  }
-    ],
-    explanation:"400 + 60 is 460, not 406 — 406 is 400 + 6, so the first one is False. Three thousand forty is 3,040 and 3 thousands + 4 ones is 3,004, so 3,040 is greater — True. 499 is less than 500 — True." },
-
-  { id:"A02",
-    q:"Round 47,382 to the nearest hundred.",
-    choices:["47,000","47,300","47,400","48,000"],
-    answer:"47,400",
-    explanation:"The hundreds digit is 3. Look at the digit to its right: 8. Since 8 is 5 or more, round the hundreds up — 47,400." },
-
-  { id:"A03",
-    q:"58,&#9723;43 > 58,643 — What is the SMALLEST digit that makes this comparison true?",
-    choices:["5","6","7","8"],
-    answer:"7",
-    explanation:"The thousands are the same, so compare the hundreds place. The missing digit must be greater than 6. The smallest digit greater than 6 is 7." },
-
-  { id:"A04", type:"symbol",
-    q:"8,061 &#9723; 6 hundreds + 1 one + 8 thousands",
-    explanation:"Careful — the terms are out of order. 6 hundreds + 1 one + 8 thousands is 8,000 + 600 + 1 = 8,601. Since 8,061 is less than 8,601, the answer is <.",
-    answer:"<" },
-
-  { id:"A05",
-    q:"The value of the digit 5 in 5,000 is how many times the value of the digit 5 in 500?",
-    choices:["1 time as large","10 times as large","100 times as large","1,000 times as large"],
-    answer:"10 times as large",
-    explanation:"Each place is 10 times the place to its right. 5,000 is 5 thousands and 500 is 5 hundreds, so 5,000 is 10 times 500." },
-
-  { id:"A06", type:"grid",
-    q:"Does each number round to 45,000 when rounded to the nearest thousand?",
-    cols:["Yes","No"],
-    rows:[
-      { text:"44,803", answer:"Yes" },
-      { text:"45,209", answer:"Yes" },
-      { text:"44,499", answer:"No"  }
-    ],
-    explanation:"44,803 has 8 hundreds, so it rounds UP to 45,000 — Yes. 45,209 has 2 hundreds, so it rounds DOWN to 45,000 — Yes. 44,499 has 4 hundreds, so it rounds down to 44,000 — No." },
-
-  { id:"A07",
-    q:"Round 72,614 to the nearest thousand.",
-    choices:["70,000","72,000","72,600","73,000"],
-    answer:"73,000",
-    explanation:"The thousands digit is 2. Look at the hundreds digit: 6. Since 6 is 5 or more, round the thousands up — 73,000." },
-
-  { id:"A08", type:"grid",
-    q:"Read each statement. Select True or False for each one.",
-    cols:["True","False"],
-    rows:[
-      { text:"540 < 40 + 500",                                        answer:"False" },
-      { text:"30 tens + 30 ones = 3 hundreds + 3 tens",               answer:"True"  },
-      { text:"50 + 9 + 800 > 8 hundreds + 9 tens + 5 ones",           answer:"False" }
-    ],
-    explanation:"40 + 500 is 540, so the two sides are EQUAL — 540 is not less than 540, so False. 30 tens + 30 ones is 300 + 30 = 330, and 3 hundreds + 3 tens is also 330 — True. 50 + 9 + 800 is 859, and 8 hundreds + 9 tens + 5 ones is 895. 859 is not greater than 895 — False." },
-
-  { id:"A09", type:"grid",
-    q:"Does each number round to 63,000 when rounded to the nearest thousand?",
-    cols:["Yes","No"],
-    rows:[
-      { text:"62,715", answer:"Yes" },
-      { text:"63,486", answer:"Yes" },
-      { text:"63,502", answer:"No"  }
-    ],
-    explanation:"62,715 has 7 hundreds, so it rounds UP to 63,000 — Yes. 63,486 has 4 hundreds, so it rounds down to 63,000 — Yes. 63,502 has 5 hundreds, so it rounds up to 64,000 — No." },
-
-  { id:"A10", type:"symbol",
-    q:"200 + 70 + 4,000 + 3 &#9723; 3 thousands + 12 hundreds + 3 ones + 7 tens",
-    explanation:"The left side is 4,273. On the right, 12 hundreds is a regrouped way of writing 1,200: 3,000 + 1,200 + 3 + 70 = 4,273. The two sides are equal, so the answer is =.",
-    answer:"=" },
-
-  { id:"A11",
-    q:"How do the numbers 240 and 2,400 compare?",
-    choices:["2,400 is 1 time as large as 240","2,400 is 10 times as large as 240","2,400 is 100 times as large as 240","2,400 is 1,000 times as large as 240"],
-    answer:"2,400 is 10 times as large as 240",
-    explanation:"Every digit in 2,400 has shifted one place to the left compared with 240. Moving one place to the left makes a number 10 times as large." },
-
-  { id:"A12",
-    q:"Round 528,461 to the nearest ten thousand.",
-    choices:["500,000","520,000","528,000","530,000"],
-    answer:"530,000",
-    explanation:"The ten thousands digit is 2. Look at the thousands digit: 8. Since 8 is 5 or more, round the ten thousands up — 530,000." },
-
-  { id:"A13",
-    q:"Nora rounded 4,872 to the nearest thousand and got 5,000. Owen rounded 4,872 to the nearest hundred and got 4,900. Both students are correct. Nora then says: \"Rounding to the thousands place ALWAYS gives you a bigger number than rounding that same number to the hundreds place.\" Which number shows that Nora is WRONG?",
-    choices:["1,682","1,925","3,214","5,845"],
-    answer:"3,214",
-    explanation:"3,214 rounded to the nearest thousand is 3,000, but rounded to the nearest hundred it is 3,200. Here the thousands rounding is SMALLER, so Nora's rule is not always true. The other three numbers all round up to a greater thousand, so they support her claim instead of disproving it." },
-
-  { id:"A14",
-    q:"What is 600,000 + 4,000 + 50 + 7 written in standard form?",
-    choices:["604,057","640,057","604,507","64,057"],
-    answer:"604,057",
-    explanation:"6 hundred thousands, 0 ten thousands, 4 thousands, 0 hundreds, 5 tens, 7 ones. Every empty place needs a zero to hold it: 604,057." },
-
-  { id:"A15",
-    q:"A stadium sold 318,764 tickets in May, 309,215 tickets in June, and 331,480 tickets in July. Which list orders the numbers from GREATEST to LEAST?",
-    choices:[
-      "331,480   318,764   309,215",
-      "309,215   318,764   331,480",
-      "318,764   331,480   309,215",
-      "331,480   309,215   318,764"
-    ],
-    answer:"331,480   318,764   309,215",
-    explanation:"All three have 3 hundred thousands, so compare the ten thousands: 3 is greatest, so 331,480 comes first. Then compare 318,764 and 309,215 — 1 ten thousand is more than 0 ten thousands, so 318,764 comes next and 309,215 is least." }
-
+ {
+  "id": "A01",
+  "spot": 1,
+  "type": "grid",
+  "q": "Select **True** or **False** for each comparison.",
+  "cols": [
+   "True",
+   "False"
+  ],
+  "rows": [
+   {
+    "text": "860 = 800 + 6",
+    "answer": "False",
+    "why": "800 + 6 is 806. 860 is not equal to 806. So this is false."
+   },
+   {
+    "text": "five thousand four hundred > 5 thousands + 40 ones",
+    "answer": "True",
+    "why": "Five thousand four hundred is 5400. 5 thousands + 40 ones is 5040. 5400 is greater than 5040. So this is true."
+   },
+   {
+    "text": "four thousand < three thousand eight hundred",
+    "answer": "False",
+    "why": "Four thousand is 4000. Three thousand eight hundred is 3800. 4000 is greater than 3800, not less. So this is false."
+   }
+  ],
+  "explanation": "False: 800 + 6 is 806. 860 is not equal to 806. So this is false. True: Five thousand four hundred is 5400. 5 thousands + 40 ones is 5040. 5400 is greater than 5040. So this is true. False: Four thousand is 4000. Three thousand eight hundred is 3800. 4000 is greater than 3800, not less. So this is false."
+ },
+ {
+  "id": "A02",
+  "spot": 2,
+  "type": "entry",
+  "q": "Round 41,762 to the nearest hundred. Enter your answer in the response box.",
+  "answer": "41,800",
+  "accept": [
+   "41800"
+  ],
+  "slips": {
+   "41700": {
+    "tag": "Rounded down",
+    "say": "41,700 is not it. The circled digit is 6. That is 5 to 9, so round up. 41,762 rounds to 41,800."
+   },
+   "41760": {
+    "tag": "Rounded to the wrong place",
+    "say": "41,760 is rounded to the nearest ten. This asks for the nearest hundred: 41,800."
+   },
+   "42000": {
+    "tag": "Rounded to the wrong place",
+    "say": "42,000 is rounded to the nearest thousand. This asks for the nearest hundred: 41,800."
+   }
+  },
+  "explanation": "Underline the hundreds digit: 7. Circle the digit to its right: 6. 6 is 5 to 9, so round up: the 7 becomes 8. The digits after it become zeros. 41,762 rounds to 41,800.",
+  "explain": {
+   "work": [
+    "41,700 … 41,762 … 41,800",
+    "41,762 → 41,800"
+   ]
+  }
+ },
+ {
+  "id": "A03",
+  "spot": 3,
+  "type": "entry",
+  "digit": true,
+  "q": "What digit can you put in the box to make the comparison true?\n52,□18 > 52,819",
+  "answer": "9",
+  "accept": [
+   "9"
+  ],
+  "slips": {
+   "0": {
+    "tag": "The comparison is not true",
+    "say": "0 does not work. 52,018 is less than 52,819."
+   },
+   "1": {
+    "tag": "The comparison is not true",
+    "say": "1 does not work. 52,118 is less than 52,819."
+   },
+   "2": {
+    "tag": "The comparison is not true",
+    "say": "2 does not work. 52,218 is less than 52,819."
+   },
+   "3": {
+    "tag": "The comparison is not true",
+    "say": "3 does not work. 52,318 is less than 52,819."
+   },
+   "4": {
+    "tag": "The comparison is not true",
+    "say": "4 does not work. 52,418 is less than 52,819."
+   },
+   "5": {
+    "tag": "The comparison is not true",
+    "say": "5 does not work. 52,518 is less than 52,819."
+   },
+   "6": {
+    "tag": "The comparison is not true",
+    "say": "6 does not work. 52,618 is less than 52,819."
+   },
+   "7": {
+    "tag": "The comparison is not true",
+    "say": "7 does not work. 52,718 is less than 52,819."
+   },
+   "8": {
+    "tag": "Same digit: the next place matters",
+    "say": "8 does not work. 52,818 is less than 52,819. With the same digit, check the next place."
+   }
+  },
+  "explanation": "The box is in the hundreds place. The places before it match. 8 in the box makes 52,818, and that does not work. So 9 can go in the box."
+ },
+ {
+  "id": "A04",
+  "spot": 4,
+  "type": "entry",
+  "symbol": true,
+  "q": "Enter the symbol (<, >, or =) that goes in the box that makes this comparison true.\n7310 □ 3 tens + 1 hundred + 7 thousands",
+  "answer": ">",
+  "accept": [
+   ">"
+  ],
+  "slips": {
+   "<": {
+    "tag": "Wrong direction",
+    "say": "< is not right. 3 tens + 1 hundred + 7 thousands is 7130. 7310 is greater than 7130. So the symbol is >."
+   },
+   "=": {
+    "tag": "Not equal",
+    "say": "= is not right. 3 tens + 1 hundred + 7 thousands is 7130. 7310 is greater than 7130. So the symbol is >."
+   }
+  },
+  "explanation": "3 tens + 1 hundred + 7 thousands is 7130. 7310 is greater than 7130. So the symbol is >."
+ },
+ {
+  "id": "A05",
+  "spot": 5,
+  "q": "Select the statement that explains how the values of the numbers 270 and 2700 are different.",
+  "choices": [
+   "2700 is 1 time as large as 270.",
+   "2700 is 10 times as large as 270.",
+   "2700 is 100 times as large as 270.",
+   "2700 is 1000 times as large as 270."
+  ],
+  "answer": "2700 is 10 times as large as 270.",
+  "slips": {
+   "2700 is 1 time as large as 270.": {
+    "tag": "Too small",
+    "say": "1 time as large is the same number. 2700 is not 270."
+   },
+   "2700 is 100 times as large as 270.": {
+    "tag": "Too large",
+    "say": "100 times 270 is 27,000, not 2700."
+   },
+   "2700 is 1000 times as large as 270.": {
+    "tag": "Too large",
+    "say": "1000 times 270 is 270,000, not 2700."
+   }
+  },
+  "fixedOrder": true,
+  "explanation": "Each digit moved one place to the left. Each place is 10 times the place to its right. 270 × 10 = 2700. So 2700 is 10 times as large as 270."
+ },
+ {
+  "id": "A06",
+  "spot": 6,
+  "type": "grid",
+  "q": "When rounding to the nearest thousand, which numbers round to 57,000? Select Yes if the number rounds to 57,000. Select No if the number does **not** round to 57,000.",
+  "cols": [
+   "Yes",
+   "No"
+  ],
+  "rows": [
+   {
+    "text": "56,731",
+    "answer": "Yes",
+    "why": "In 56,731, circle the hundreds digit: 7. That is 5 to 9, so round up to 57,000. Yes, it rounds to 57,000."
+   },
+   {
+    "text": "57,268",
+    "answer": "Yes",
+    "why": "In 57,268, circle the hundreds digit: 2. That is 0 to 4, so round down to 57,000. Yes, it rounds to 57,000."
+   },
+   {
+    "text": "57,512",
+    "answer": "No",
+    "why": "In 57,512, circle the hundreds digit: 5. That is 5 to 9, so round up to 58,000. No, it does not round to 57,000."
+   }
+  ],
+  "explanation": "In 56,731, circle the hundreds digit: 7. That is 5 to 9, so round up to 57,000. Yes, it rounds to 57,000. In 57,268, circle the hundreds digit: 2. That is 0 to 4, so round down to 57,000. Yes, it rounds to 57,000. In 57,512, circle the hundreds digit: 5. That is 5 to 9, so round up to 58,000. No, it does not round to 57,000."
+ },
+ {
+  "id": "A07",
+  "spot": 7,
+  "type": "entry",
+  "q": "Round 35,418 to the nearest thousand. Enter your answer in the response box.",
+  "answer": "35,000",
+  "accept": [
+   "35000"
+  ],
+  "slips": {
+   "35400": {
+    "tag": "Rounded to the wrong place",
+    "say": "35,400 is rounded to the nearest hundred. This asks for the nearest thousand: 35,000."
+   },
+   "36000": {
+    "tag": "Rounded up",
+    "say": "36,000 is not it. The circled digit is 4. That is 0 to 4, so round down: the 5 stays the same. 35,418 rounds to 35,000."
+   },
+   "40000": {
+    "tag": "Rounded to the wrong place",
+    "say": "40,000 is rounded to the nearest ten thousand. This asks for the nearest thousand: 35,000."
+   }
+  },
+  "explanation": "Underline the thousands digit: 5. Circle the digit to its right: 4. 4 is 0 to 4, so round down: the 5 stays the same. The digits after it become zeros. 35,418 rounds to 35,000.",
+  "explain": {
+   "work": [
+    "35,000 … 35,418 … 36,000",
+    "35,418 → 35,000"
+   ]
+  }
+ },
+ {
+  "id": "A08",
+  "spot": 8,
+  "type": "grid",
+  "q": "Select True or False for each comparison.",
+  "cols": [
+   "True",
+   "False"
+  ],
+  "rows": [
+   {
+    "text": "453 < 3 + 50 + 400",
+    "answer": "False",
+    "why": "3 + 50 + 400 is 453. They are equal. Equal is not less. So this is false."
+   },
+   {
+    "text": "27 tens + 40 ones = 3 hundreds + 1 ten",
+    "answer": "True",
+    "why": "27 tens + 40 ones is 310. 3 hundreds + 1 ten is 310. Both are 310. So this is true."
+   },
+   {
+    "text": "70 + 4 + 200 > 2 hundreds + 4 tens + 7 ones",
+    "answer": "True",
+    "why": "70 + 4 + 200 is 274. 2 hundreds + 4 tens + 7 ones is 247. 274 is greater than 247. So this is true."
+   }
+  ],
+  "explanation": "False: 3 + 50 + 400 is 453. They are equal. Equal is not less. So this is false. True: 27 tens + 40 ones is 310. 3 hundreds + 1 ten is 310. Both are 310. So this is true. True: 70 + 4 + 200 is 274. 2 hundreds + 4 tens + 7 ones is 247. 274 is greater than 247. So this is true."
+ },
+ {
+  "id": "A09",
+  "spot": 9,
+  "type": "grid",
+  "q": "When rounding to the nearest thousand, which numbers round to 74,000? Select Yes if the number rounds to 74,000. Select No if the number does not round to 74,000.",
+  "cols": [
+   "Yes",
+   "No"
+  ],
+  "rows": [
+   {
+    "text": "74,306",
+    "answer": "Yes",
+    "why": "In 74,306, circle the hundreds digit: 3. That is 0 to 4, so round down to 74,000. Yes, it rounds to 74,000."
+   },
+   {
+    "text": "74,850",
+    "answer": "No",
+    "why": "In 74,850, circle the hundreds digit: 8. That is 5 to 9, so round up to 75,000. No, it does not round to 74,000."
+   },
+   {
+    "text": "73,547",
+    "answer": "Yes",
+    "why": "In 73,547, circle the hundreds digit: 5. That is 5 to 9, so round up to 74,000. Yes, it rounds to 74,000."
+   }
+  ],
+  "explanation": "In 74,306, circle the hundreds digit: 3. That is 0 to 4, so round down to 74,000. Yes, it rounds to 74,000. In 74,850, circle the hundreds digit: 8. That is 5 to 9, so round up to 75,000. No, it does not round to 74,000. In 73,547, circle the hundreds digit: 5. That is 5 to 9, so round up to 74,000. Yes, it rounds to 74,000."
+ },
+ {
+  "id": "A10",
+  "spot": 10,
+  "type": "entry",
+  "symbol": true,
+  "q": "Enter the symbol (<, >, or =) that makes this comparison true.\n40 + 7000 + 2 + 300 □ 6 thousands + 13 hundreds + 2 ones + 4 tens",
+  "answer": "=",
+  "accept": [
+   "="
+  ],
+  "slips": {
+   "<": {
+    "tag": "Wrong direction",
+    "say": "< is not right. 40 + 7000 + 2 + 300 is 7342. 6 thousands + 13 hundreds + 2 ones + 4 tens is 7342. 7342 is equal to 7342. So the symbol is =."
+   },
+   ">": {
+    "tag": "Wrong direction",
+    "say": "> is not right. 40 + 7000 + 2 + 300 is 7342. 6 thousands + 13 hundreds + 2 ones + 4 tens is 7342. 7342 is equal to 7342. So the symbol is =."
+   }
+  },
+  "explanation": "40 + 7000 + 2 + 300 is 7342. 6 thousands + 13 hundreds + 2 ones + 4 tens is 7342. 7342 is equal to 7342. So the symbol is =."
+ },
+ {
+  "id": "A11",
+  "spot": 11,
+  "q": "Select the statement that explains how the values of the numbers 470 and 4700 are different.",
+  "choices": [
+   "4700 is 1000 times as large as 470.",
+   "4700 is 100 times as large as 470.",
+   "4700 is 10 times as large as 470.",
+   "4700 is 1 time as large as 470."
+  ],
+  "answer": "4700 is 10 times as large as 470.",
+  "slips": {
+   "4700 is 1000 times as large as 470.": {
+    "tag": "Too large",
+    "say": "1000 times 470 is 470,000, not 4700."
+   },
+   "4700 is 100 times as large as 470.": {
+    "tag": "Too large",
+    "say": "100 times 470 is 47,000, not 4700."
+   },
+   "4700 is 1 time as large as 470.": {
+    "tag": "Too small",
+    "say": "1 time as large is the same number. 4700 is not 470."
+   }
+  },
+  "fixedOrder": true,
+  "explanation": "Each digit moved one place to the left. Each place is 10 times the place to its right. 470 × 10 = 4700. So 4700 is 10 times as large as 470."
+ },
+ {
+  "id": "A12",
+  "spot": 12,
+  "type": "entry",
+  "q": "Round 246,903 to the nearest ten thousand. Enter your answer in the response box.",
+  "answer": "250,000",
+  "accept": [
+   "250000"
+  ],
+  "slips": {
+   "200000": {
+    "tag": "Rounded to the wrong place",
+    "say": "200,000 is rounded to the nearest hundred thousand. This asks for the nearest ten thousand: 250,000."
+   },
+   "240000": {
+    "tag": "Rounded down",
+    "say": "240,000 is not it. The circled digit is 6. That is 5 to 9, so round up. 246,903 rounds to 250,000."
+   },
+   "247000": {
+    "tag": "Rounded to the wrong place",
+    "say": "247,000 is rounded to the nearest thousand. This asks for the nearest ten thousand: 250,000."
+   }
+  },
+  "explanation": "Underline the ten thousands digit: 4. Circle the digit to its right: 6. 6 is 5 to 9, so round up: the 4 becomes 5. The digits after it become zeros. 246,903 rounds to 250,000.",
+  "explain": {
+   "work": [
+    "240,000 … 246,903 … 250,000",
+    "246,903 → 250,000"
+   ]
+  }
+ },
+ {
+  "id": "A13",
+  "spot": 13,
+  "q": "Priya rounded 4276 and got 4000. Mateo rounded 4276 and got 4280. Priya and Mateo are both correct.\n\nPriya claimed, \"No number rounds to the same answer at the nearest thousand and at the nearest ten.\"\n\nWhich number, when rounded, can be used to show that Priya's claim is **not** correct?",
+  "choices": [
+   "1427",
+   "3650",
+   "6318",
+   "8002"
+  ],
+  "answer": "8002",
+  "slips": {
+   "1427": {
+    "tag": "Agrees with the claim",
+    "say": "1427 rounded to the nearest thousand is 1000. Rounded to the nearest ten, it is 1430. 1000 and 1430 are not the same, so this number agrees with the claim. It does not show the claim is wrong."
+   },
+   "3650": {
+    "tag": "Agrees with the claim",
+    "say": "3650 rounded to the nearest thousand is 4000. Rounded to the nearest ten, it is 3650. 4000 and 3650 are not the same, so this number agrees with the claim. It does not show the claim is wrong."
+   },
+   "6318": {
+    "tag": "Agrees with the claim",
+    "say": "6318 rounded to the nearest thousand is 6000. Rounded to the nearest ten, it is 6320. 6000 and 6320 are not the same, so this number agrees with the claim. It does not show the claim is wrong."
+   }
+  },
+  "fixedOrder": true,
+  "explanation": "8002 rounded to the nearest thousand is 8000. Rounded to the nearest ten, it is 8000. Both answers are 8000. They are the same. So 8002 shows the claim is not always true."
+ }
 ];
