@@ -4,14 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SBAC Practice: Place Value and Multidigit Whole Numbers</title>
-  <!-- the tab icon (Base Ten's, 11/14): base-ten blocks (a hundreds flat, a tens rod, two ones) in the site's purple -->
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=pv2a">
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=pv2a">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=pv2a">
+  <!-- Tab icon: a picture of what the site teaches, in its own color (Marcos 12/10: "every site needs to have an icon, this needs to be a standard moving forward" · "can we design to be more specific to what they are") -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='3' y='3' width='94' height='94' rx='20' fill='%231d4ed8'/%3E%3Crect x='38' y='22' width='26' height='56' rx='6' fill='%23facc15'/%3E%3Ctext x='51' y='65' font-family='Arial%2CHelvetica%2Csans-serif' font-weight='700' font-size='40' fill='%231d4ed8' text-anchor='middle'%3E4%3C/text%3E%3Ctext x='22' y='65' font-family='Arial%2CHelvetica%2Csans-serif' font-weight='700' font-size='40' fill='white' text-anchor='middle'%3E3%3C/text%3E%3Ctext x='80' y='65' font-family='Arial%2CHelvetica%2Csans-serif' font-weight='700' font-size='40' fill='white' text-anchor='middle'%3E2%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lexend:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=pv2a" />
+  <link rel="stylesheet" href="style.css?v=pv13" />
 </head>
 <body>
 <canvas id="confetti-canvas"></canvas>
@@ -501,28 +499,28 @@
   <button type="button" id="teach-back" onclick="app.backToTeacher()">← Teacher screen</button>
 </div>
 
-<script src="share.js?v=pv3"></script>
-<script src="form-label.js?v=pv2a"></script>
+<script src="share.js?v=pv13"></script>
+<script src="form-label.js?v=pv13"></script>
 <!-- the recorded voice (Ava): every line the site can say, made ahead by a harvest run of the site; kokoro-voice.js plays
      them in place of the device voice. The recordings for this rebuild's lines come later: a line with no recording is
      said by the device voice. Before next-waits.js, which listens to it. -->
-<script src="kokoro/lines.js?v=pv2a"></script>
-<script src="kokoro-voice.js?v=pv2a"></script>
-<script src="next-waits.js?v=pv2a" data-hold='#next-btn, #lc-next'></script>
+<script src="kokoro/lines.js?v=88358f4a"></script>
+<script src="kokoro-voice.js?v=pv13"></script>
+<script src="next-waits.js?v=pv13" data-hold='#next-btn, #lc-next'></script>
 <!-- the questions (written by tools/gen_pv.js, checked by tools/check_pv.js — tools/ is private and never loaded here):
      Warm Up (2 takes), Practice (2 takes), Test A, Test B, and what each question tests -->
-<script src="data/form_w.js?v=pv7"></script>
-<script src="data/form_r.js?v=pv7"></script>
-<script src="data/form_a.js?v=pv6"></script>
-<script src="data/form_b.js?v=pv6"></script>
-<script src="data/skills.js?v=pv2a"></script>
-<script src="visuals.js?v=pv2a"></script>
-<script src="school-clock.js?v=pv2a"></script>
-<script src="spot-sync.js?v=pv2a"></script>
+<script src="data/form_w.js?v=pv13"></script>
+<script src="data/form_r.js?v=pv13"></script>
+<script src="data/form_a.js?v=pv13"></script>
+<script src="data/form_b.js?v=pv13"></script>
+<script src="data/skills.js?v=pv13"></script>
+<script src="visuals.js?v=pv13"></script>
+<script src="school-clock.js?v=pv13"></script>
+<script src="spot-sync.js?v=pv13"></script>
 <!-- 🎬 the lesson videos (Base Ten's player): which video goes where — none yet (the Warm Up's videos come later), and the
      player. After kokoro-voice.js (video.js stops a video when the site speaks), before script.js. -->
 <script src="data/videos.js?v=11029860"></script>
-<script src="video.js?v=pv2a"></script>
-<script src="script.js?v=pv7"></script>
+<script src="video.js?v=pv13"></script>
+<script src="script.js?v=pv13"></script>
 </body>
 </html>
